@@ -93,6 +93,19 @@ if (stage) {
 		{ passive: false },
 	);
 
+	// My name sits over the row, not in it, so nothing scrolls natively there:
+	// wheels and swipes either way are passed on.
+	document.querySelector<HTMLElement>("[data-row-wheel]")?.addEventListener(
+		"wheel",
+		(event) => {
+			if (event.ctrlKey) return;
+			event.preventDefault();
+			const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+			stage.scrollLeft += delta * (event.deltaMode === WheelEvent.DOM_DELTA_LINE ? LINE_PX : 1);
+		},
+		{ passive: false },
+	);
+
 	const projects = document.getElementById("projects");
 	const goToProjects = (behavior: ScrollBehavior) => {
 		if (!projects) return;
