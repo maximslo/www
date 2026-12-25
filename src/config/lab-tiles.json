@@ -2,6 +2,14 @@
   "columns": [
     [
       {
+        "aspect": "1551 / 1503",
+        "image": "/images/cookmap.jpg",
+        "placeholder": "#e5e0d3",
+        "href": "https://sandwiches.maximslo.com",
+        "action": "Visit project",
+        "preview": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAgACBQH1AAD//gAQTGF2YzYyLjI4LjEwMgD/2wBDAAgKCgsKCw0NDQ0NDRAPEBAQEBAQEBAQEBASEhIVFRUSEhIQEBISFBQVFRcXFxUVFRUXFxkZGR4eHBwjIyQrKzP/xABvAAADAQEAAAAAAAAAAAAAAAADAQACBwEBAQEBAAAAAAAAAAAAAAAAAAIBAxAAAQMCBQMFAQAAAAAAAAAAAQIRABIDMUFhcSFCgZGhURNysSIRAQADAAEFAQEAAAAAAAAAAAARAWEhAjEioXFRQf/AABEIABQAFAMBEgACEgADEgD/2gAMAwEAAhEDEQA/AOvBVJBCajkM9SNWhA1J11bDMThdxrV1U4w6rYvcqZSmtkdLgEgOw/og++0CgD5TdKlOkFADilSclADBz3kT01e9mxzM38/iouPZPjHH7qPBLzVYTjavL1SioeXEpM5aWxtE5ZopQwGpFtynrAqzfj07TSsE/UfkADgsBtIYDaAH/9k="
+      },
+      {
         "aspect": "1920 / 1080",
         "video": "/videos/project-one.mp4",
         "stack": "one",
@@ -10,14 +18,6 @@
         "title": "The Future of AI & News",
         "detail": "OpenAI × Washington Post",
         "preview": "data:image/jpeg;base64,/9j//gAQTGF2YzYyLjI4LjEwMgD/2wBDAAgKCgsKCw0NDQ0NDRAPEBAQEBAQEBAQEBASEhIVFRUSEhIQEBISFBQVFRcXFxUVFRUXFxkZGR4eHBwjIyQrKzP/xABlAAEBAQEAAAAAAAAAAAAAAAACBQQDAQADAQAAAAAAAAAAAAAAAAAAAQMGEAABBQAABwEBAAAAAAAAAAABEQIAAyETIvAxkuFxUWERAAIDAQEBAAAAAAAAAAAAAAEAIQIRBBRB/8AAEQgADAAUAwEiAAIRAAMRAP/aAAwDAQACEQMRAD8Ap1Um04W5p3c/kd9CJzV+XqbwjArQizgge7Qs1cnZYDmAoRsn6y20uPb9+xcB3Ql9oDQAAEiWJPLR/9k="
-      },
-      {
-        "aspect": "1200 / 1210",
-        "image": "/images/cooking.jpg",
-        "placeholder": "#c4b8a8",
-        "href": "https://cooking.nytimes.com",
-        "action": "Visit project",
-        "preview": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAJXAlvAAD//gAQTGF2YzYyLjI4LjEwMgD/2wBDAAgKCgsKCw0NDQ0NDRAPEBAQEBAQEBAQEBASEhIVFRUSEhIQEBISFBQVFRcXFxUVFRUXFxkZGR4eHBwjIyQrKzP/xAB5AAADAAMBAAAAAAAAAAAAAAAFBgECBAMHAQADAQEBAAAAAAAAAAAAAAADAQQFAgAQAAIBAwMDBAMBAQAAAAAAAAECAxEAEjEEIQUTUSIyoYHRkUEjMxEAAgIBAwQDAQEAAAAAAAAAAQACESESgUEicTIDMfChkVH/wAARCAAUABQDARIAAhIAAxIA/9oADAMBAAIRAxEAPwA3GmyldB23ozqD6SppXkAnQ0s7tVPbiYUqJUx5OJNdMhoPJpeYB1WQaFk7BphxvTdKRETRyilV5usXXzXawj+pdI2e3hjaKGVnllxAZg2IKM+FBwaAa/Jtz6hIiwRZpX/VfJrVWHFi6JxJhEg4/c1/Gyfiv1+yZl1HGyCPlh8cl2jK5HZYfQ/NvTy7csdVpxTt4/FbztEk2qIdDXH/AFnEZfS70SmailmAVgwxONCun8vPa+77Nn57PuUKnl1F5FiUGR35qMmJofNNLnVP+a2pSJw8yeogLipUhbI+pv3ck9xsekPSTUVP/9k="
       },
       {
         "aspect": "1200 / 674",
@@ -55,12 +55,12 @@
     ],
     [
       {
-        "aspect": "1551 / 1503",
-        "image": "/images/cookmap.jpg",
-        "placeholder": "#e5e0d3",
-        "href": "https://sandwiches.maximslo.com",
+        "aspect": "1200 / 1210",
+        "image": "/images/cooking.jpg",
+        "placeholder": "#c4b8a8",
+        "href": "https://cooking.nytimes.com",
         "action": "Visit project",
-        "preview": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAgACBQH1AAD//gAQTGF2YzYyLjI4LjEwMgD/2wBDAAgKCgsKCw0NDQ0NDRAPEBAQEBAQEBAQEBASEhIVFRUSEhIQEBISFBQVFRcXFxUVFRUXFxkZGR4eHBwjIyQrKzP/xABvAAADAQEAAAAAAAAAAAAAAAADAQACBwEBAQEBAAAAAAAAAAAAAAAAAAIBAxAAAQMCBQMFAQAAAAAAAAAAAQIRABIDMUFhcSFCgZGhURNysSIRAQADAAEFAQEAAAAAAAAAAAARAWEhAjEioXFRQf/AABEIABQAFAMBEgACEgADEgD/2gAMAwEAAhEDEQA/AOvBVJBCajkM9SNWhA1J11bDMThdxrV1U4w6rYvcqZSmtkdLgEgOw/og++0CgD5TdKlOkFADilSclADBz3kT01e9mxzM38/iouPZPjHH7qPBLzVYTjavL1SioeXEpM5aWxtE5ZopQwGpFtynrAqzfj07TSsE/UfkADgsBtIYDaAH/9k="
+        "preview": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAJXAlvAAD//gAQTGF2YzYyLjI4LjEwMgD/2wBDAAgKCgsKCw0NDQ0NDRAPEBAQEBAQEBAQEBASEhIVFRUSEhIQEBISFBQVFRcXFxUVFRUXFxkZGR4eHBwjIyQrKzP/xAB5AAADAAMBAAAAAAAAAAAAAAAFBgECBAMHAQADAQEBAAAAAAAAAAAAAAADAQQFAgAQAAIBAwMDBAMBAQAAAAAAAAECAxEAEjEEIQUTUSIyoYHRkUEjMxEAAgIBAwQDAQEAAAAAAAAAAQACESESgUEicTIDMfChkVH/wAARCAAUABQDARIAAhIAAxIA/9oADAMBAAIRAxEAPwA3GmyldB23ozqD6SppXkAnQ0s7tVPbiYUqJUx5OJNdMhoPJpeYB1WQaFk7BphxvTdKRETRyilV5usXXzXawj+pdI2e3hjaKGVnllxAZg2IKM+FBwaAa/Jtz6hIiwRZpX/VfJrVWHFi6JxJhEg4/c1/Gyfiv1+yZl1HGyCPlh8cl2jK5HZYfQ/NvTy7csdVpxTt4/FbztEk2qIdDXH/AFnEZfS70SmailmAVgwxONCun8vPa+77Nn57PuUKnl1F5FiUGR35qMmJofNNLnVP+a2pSJw8yeogLipUhbI+pv3ck9xsekPSTUVP/9k="
       },
       {
         "aspect": "1012 / 609",
