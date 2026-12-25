@@ -1,10 +1,41 @@
 ---
-// A phone-shaped rounded screen, centred in the visible viewport. No bezel or
+// The chat's frame: a wide squircle screen (full screen on phones), centred
+// in the visible viewport. No bezel or
 // status bar: just the #f5f5f5 screen with whatever is slotted filling it.
+
+// The outline: superellipse corners, |x|^n + |y|^n = 1. Lower n is rounder (2
+// is an oval), higher is boxier; the sky tiles on by.jero.zone measure 6.4.
+// The corners keep one size (--corner-w/-h below) however big the frame gets,
+// and only the sides between them grow, so the field and buttons sit the same
+// distance from the curve at every size. The curve is all but flat where it
+// meets the side, so no join shows. Drawn as a polygon, which works in every
+// browser (CSS corner-shape is Chromium only).
+const EXPONENT = 6.4;
+const STEPS = 24;
+const DIAGONAL = 0.5 ** (1 / EXPONENT);
+// One corner, as insets from the frame's edges (fractions of the corner's
+// size), from the horizontal side round to the vertical one: even steps up to
+// the diagonal, then its mirror image.
+const half = Array.from({ length: STEPS + 1 }, (_, i) => {
+	const x = (DIAGONAL * i) / STEPS;
+	return [1 - x, 1 - (1 - x ** EXPONENT) ** (1 / EXPONENT)];
+});
+const corner = [...half, ...half.slice(0, -1).reverse().map(([x, y]) => [y, x])];
+const back = [...corner].reverse();
+const near = (f: number, size: string) => `calc(var(${size})*${f.toFixed(4)})`;
+const far = (f: number, size: string) => `calc(100% - var(${size})*${f.toFixed(4)})`;
+// Clockwise from the top right.
+const outline = [
+	...corner.map(([x, y]) => `${far(x, "--corner-w")} ${near(y, "--corner-h")}`),
+	...back.map(([x, y]) => `${far(x, "--corner-w")} ${far(y, "--corner-h")}`),
+	...corner.map(([x, y]) => `${near(x, "--corner-w")} ${far(y, "--corner-h")}`),
+	...back.map(([x, y]) => `${near(x, "--corner-w")} ${near(y, "--corner-h")}`),
+];
+const squircle = `polygon(${outline.join(",")})`;
 ---
 
 <div class="phone-stage" data-phone-stage>
-	<div class="phone">
+	<div class="phone" style={`--squircle: ${squircle}`}>
 		<slot />
 	</div>
 </div>
@@ -64,12 +95,11 @@
 		padding: 0 16px 16px;
 	}
 
-	/* Sized like posh.vip's phone: 330×697 at most, with a 47px radius. Its
-	   width never gives way to a short window: only its height does, so on
-	   a short screen it's a shorter phone, not a narrower one (a narrow one
-	   squeezed every bubble into a column of single words). Only a window
-	   too narrow for it makes it narrower. The chat inside keeps its own
-	   type and bubble sizes either way.
+	/* A wide squircle, 502×439 (8:7) at most, after the sky tiles on
+	   by.jero.zone. Its width never gives way to a short window: only its
+	   height does. A narrow window does make it narrower, always leaving
+	   room on each side for the name at the page's top left. The chat
+	   inside keeps its own type and bubble sizes either way.
 
 	   Everything but the height comes from `svh`, the screen's height with the
 	   browser's bars showing, which a keyboard never changes. So with the
@@ -85,10 +115,10 @@
 		   still narrowed the phone there. */
 		--phone-w: var(
 			--phone-w-lock,
-			min(330px, 100vw - 32px)
+			min(502px, 100vw - 380px)
 		);
-		/* 697 tall at full width, or whatever the screen has room for. */
-		--phone-full-h: min(var(--phone-w) * 697 / 330, 100svh - 32px - var(--phone-gap-bottom));
+		/* 8:7, or whatever the screen has room for. */
+		--phone-full-h: min(var(--phone-w) * 7 / 8, 100svh - 32px - var(--phone-gap-bottom));
 		/* Centred on the keyboard-less screen, at least 32px down. */
 		--phone-top: var(--phone-top-lock, max(32px, (100svh - var(--phone-full-h)) / 2));
 		width: var(--phone-w);
@@ -96,12 +126,14 @@
 		/* cqh: the visible area (above any keyboard) inside the stage's padding. */
 		height: min(var(--phone-full-h), 100cqh - var(--phone-top));
 		/* Read by the chat too, to keep its scrollbar off the curved corners. */
-		--phone-radius: calc(var(--phone-w) * 47 / 330);
-		border-radius: var(--phone-radius);
+		--phone-radius: 60px;
+		/* Half of a 464×406 frame; a smaller frame's corners meet midway. */
+		--corner-w: min(232px, 50%);
+		--corner-h: min(203px, 50%);
+		clip-path: var(--squircle);
 		/* No padding: the chat runs edge to edge (so its scrollbar sits on the
 		   phone's edge) and insets its own content. */
 		background: #f5f5f5;
-		box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04);
 		overflow: hidden;
 	}
 
@@ -120,9 +152,8 @@
 			width: 100%;
 			margin-top: 0;
 			height: 100cqh;
-			border-radius: 0;
+			clip-path: none;
 			background: var(--color-bg-page);
-			box-shadow: none;
 		}
 
 		/* The thread's top fade blends into the page, not the old grey. */

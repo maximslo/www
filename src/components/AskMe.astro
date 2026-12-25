@@ -199,6 +199,18 @@ const TAIL_PATH = "M25.924 16.6489C24.6144 20 3.5 7 0 0H25.924C16.5 10.5 27.2336
 		padding: var(--top-fade) calc(var(--screen-pad) - var(--scrollbar-width, 0px)) 0 var(--screen-pad);
 	}
 
+	/* The wide frame: more margin, to sit clear of its big corners, and
+	   bubbles kept to a readable line length. */
+	@media (width > 768px) {
+		.ask-me[data-layout="phone"] .ask-thread {
+			--screen-pad: 32px;
+		}
+
+		.ask-me[data-layout="phone"] .ask-log {
+			--bubble-max: 70%;
+		}
+	}
+
 	/* Phones: a tighter gap. There the keyboard takes half the screen, and
 	   the desktop 28px (zoomed) left the newest message well clear of the
 	   field with little thread showing. */
@@ -1416,6 +1428,10 @@ const TAIL_PATH = "M25.924 16.6489C24.6144 20 3.5 7 0 0H25.924C16.5 10.5 27.2336
 		following = true;
 		let last = performance.now();
 		let expected = log.scrollTop;
+		// The exact position, kept here: Safari rounds scrollTop to whole
+		// pixels, so adding a fraction to it each frame never got a glide of
+		// a few px moving, and the suggestions waited on it forever.
+		let position = expected;
 		const tick = (now: number) => {
 			// Anything that moved the thread besides this glide (scrollbar drag,
 			// keyboard, a script) means the visitor wants control back.
@@ -1428,7 +1444,7 @@ const TAIL_PATH = "M25.924 16.6489C24.6144 20 3.5 7 0 0H25.924C16.5 10.5 27.2336
 			const frames = Math.min((now - last) / (1000 / 60), 3);
 			last = now;
 			const target = log.scrollHeight - log.clientHeight;
-			const diff = target - log.scrollTop;
+			const diff = target - position;
 			followVelocity = ((0.7 * followVelocity + 0.05 * diff) / 1.25) * Math.max(frames, 1);
 			if (Math.abs(diff) < 0.5 && Math.abs(followVelocity) < 0.5 && now >= followHoldUntil) {
 				log.scrollTop = target;
@@ -1437,7 +1453,8 @@ const TAIL_PATH = "M25.924 16.6489C24.6144 20 3.5 7 0 0H25.924C16.5 10.5 27.2336
 				updateChips();
 				return;
 			}
-			log.scrollTop += followVelocity;
+			position += followVelocity;
+			log.scrollTop = position;
 			expected = log.scrollTop;
 			followFrame = requestAnimationFrame(tick);
 		};
