@@ -981,6 +981,7 @@ $("#save").onclick = async () => {
           if (t.image) out.image = t.image;
           // Hand-authored in lab-tiles.json, not settable here yet — carried
           // through so a save doesn't quietly drop a tile's matte.
+          if (t.stack) out.stack = t.stack;
           if (t.fit) out.fit = t.fit;
           if (t.bg) out.bg = t.bg;
           // Computed by the server on encode; the page fades this out once the

@@ -4,6 +4,7 @@
       {
         "aspect": "1920 / 1080",
         "video": "/videos/project-one.mp4",
+        "stack": "one",
         "poster": "/videos/project-one.jpg",
         "placeholder": "#9b9bed",
         "title": "The Future of AI & News",
@@ -21,6 +22,7 @@
       {
         "aspect": "1200 / 674",
         "image": "/images/clihero.jpg",
+        "stack": "one",
         "placeholder": "#dde1de",
         "title": "Designing a CLI",
         "detail": "The Washington Post",

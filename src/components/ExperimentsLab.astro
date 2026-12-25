@@ -32,11 +32,14 @@ import labTiles from "../config/lab-tiles.json";
 // `title`/`detail` caption the enlarged view; `href` + `action` add the outbound
 // link under it ("Visit project", "Read case study"). All optional — a tile with
 // none still enlarges, just without a caption.
+// `stack`: tiles sharing a name sit one above the other in a single column of
+// the row, at the first one's place.
 type LabTile = {
 	aspect: string;
 	video?: string;
 	poster?: string;
 	image?: string;
+	stack?: string;
 	fit?: string;
 	bg?: string;
 	placeholder?: string;
@@ -53,6 +56,11 @@ const COLUMNS: LabTile[][] = labTiles.columns;
 const TILES = Array.from({ length: Math.max(...COLUMNS.map((column) => column.length)) }, (_, i) => COLUMNS.map((column) => column[i]))
 	.flat()
 	.filter((tile) => tile?.video || tile?.image);
+const GROUPS = TILES.flatMap((tile, i) => {
+	if (!tile.stack) return [[tile]];
+	const stack = TILES.filter((other) => other.stack === tile.stack);
+	return TILES.indexOf(stack[0]) === i ? [stack] : [];
+});
 
 const tileStyle = (tile: LabTile) => {
 	const parts = [`--lab-tile-aspect: ${tile.aspect}`];
@@ -73,56 +81,59 @@ const tileStyle = (tile: LabTile) => {
 	    longer be aria-hidden — that would bury focusable controls from assistive
 	    tech while leaving them in the tab order.  */}
 	{
-		TILES.map((tile) => {
-			const style = tileStyle(tile);
+		GROUPS.map((tiles) => {
+			const items = tiles.map((tile) => {
+				const style = tileStyle(tile);
 
-			// Everything the enlarged view needs, read off the button by
-			// lab-lightbox.ts rather than kept in a parallel JS copy of the
-			// grid that could drift from the markup.
-			const meta = {
-				// What analytics calls this project: not every tile has a title.
-				"data-project": tile.title ?? tile.href ?? tile.video ?? tile.image,
-				"data-title": tile.title,
-				"data-detail": tile.detail,
-				"data-href": tile.href,
-				"data-action": tile.action,
-				"aria-label": tile.title ? `${tile.title} — enlarge` : "Enlarge",
-			};
+				// Everything the enlarged view needs, read off the button by
+				// lab-lightbox.ts rather than kept in a parallel JS copy of the
+				// grid that could drift from the markup.
+				const meta = {
+					// What analytics calls this project: not every tile has a title.
+					"data-project": tile.title ?? tile.href ?? tile.video ?? tile.image,
+					"data-title": tile.title,
+					"data-detail": tile.detail,
+					"data-href": tile.href,
+					"data-action": tile.action,
+					"aria-label": tile.title ? `${tile.title} — enlarge` : "Enlarge",
+				};
 
-			if (tile.video) {
+				if (tile.video) {
+					return (
+					<button type="button" class="lab-tile lab-tile-media squircle" style={style} {...meta}>
+						{/* Loop and mute as v3/v4 did — the clip's first and last
+						    frames match, so native `loop` hides its own seam. But no
+						    `autoplay` and `preload="none"`: with a dozen tiles that
+						    would fetch and decode every clip on load, far below the
+						    fold. lab-media.ts starts each one as it comes into view.
+						    `data-src` rather than `src` for the same reason. */}
+						<video
+							class="lab-tile-media-el"
+							data-src={tile.video}
+							data-poster={tile.poster}
+							preload="none"
+							loop
+							muted
+							playsinline
+						/>
+						<div class="lab-tile-cover" />
+					</button>
+				);
+				}
+
 				return (
-				<button type="button" class="lab-tile lab-tile-media squircle" style={style} {...meta}>
-					{/* Loop and mute as v3/v4 did — the clip's first and last
-					    frames match, so native `loop` hides its own seam. But no
-					    `autoplay` and `preload="none"`: with a dozen tiles that
-					    would fetch and decode every clip on load, far below the
-					    fold. lab-media.ts starts each one as it comes into view.
-					    `data-src` rather than `src` for the same reason. */}
-					<video
-						class="lab-tile-media-el"
-						data-src={tile.video}
-						data-poster={tile.poster}
-						preload="none"
-						loop
-						muted
-						playsinline
-					/>
-					<div class="lab-tile-cover" />
-				</button>
-			);
-			}
-
-			return (
-				<button type="button" class="lab-tile lab-tile-media squircle" style={style} {...meta}>
-					<img
-						class="lab-tile-media-el"
-						src={tile.image}
-						alt={tile.title ?? ""}
-						loading="lazy"
-					/>
-					<div class="lab-tile-cover" />
-				</button>
-			);
+					<button type="button" class="lab-tile lab-tile-media squircle" style={style} {...meta}>
+						<img
+							class="lab-tile-media-el"
+							src={tile.image}
+							alt={tile.title ?? ""}
+							loading="lazy"
+						/>
+						<div class="lab-tile-cover" />
+					</button>
+				);
+			});
+			return tiles.length > 1 ? <div class="lab-stack">{items}</div> : items;
 		})
 	}
 </section>
@@ -171,6 +182,21 @@ const tileStyle = (tile: LabTile) => {
 		aspect-ratio: var(--lab-tile-aspect, 4 / 5);
 		background: linear-gradient(145deg, #fff, #f1f1f1);
 		box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+	}
+
+	/* Together as tall as everything else in the row, so each is that much
+	   smaller, corners included (same proportions as the big ones). */
+	.lab-stack {
+		--corner-max-w: 112px;
+		--corner-max-h: 98px;
+		flex: none;
+		display: flex;
+		flex-direction: column;
+		gap: var(--row-gap);
+	}
+
+	.lab-stack .lab-tile {
+		height: calc((var(--phone-h) - var(--row-gap)) / 2);
 	}
 
 	/* Filled tiles are <button>, so the UA's own button chrome has to go before
@@ -441,8 +467,12 @@ const tileStyle = (tile: LabTile) => {
 			display: none;
 		}
 
-		.lab-tile,
-		button.lab-tile {
+		/* Everything's stacked here already. */
+		.lab-stack {
+			display: contents;
+		}
+
+		.lab-row .lab-tile.lab-tile {
 			width: 100%;
 			height: auto;
 		}
