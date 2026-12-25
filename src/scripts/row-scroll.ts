@@ -2,10 +2,12 @@
  * An up-and-down wheel or swipe moves the home page's row sideways, 1:1, as on
  * by.jero.zone. Sideways swipes already scroll it natively.
  *
- * The chat thread scrolls up and down itself, so whichever of the two a gesture
- * starts on keeps it until it ends: the thread if it has room to go that way,
- * otherwise the row. Without that, reaching the end of the thread mid-swipe
- * would send the whole page sliding off.
+ * With the cursor over the chat, the row holds still: sideways swipes do
+ * nothing, and up and down belongs to the thread, even at its ends. Only while
+ * the thread is too short to scroll does up and down move the row from there.
+ *
+ * Whichever of them a gesture starts on keeps it until it ends, so the chat
+ * sliding under the cursor mid-swipe doesn't stop the row.
  */
 
 // A pause this long between wheel events means a new gesture.
@@ -22,8 +24,34 @@ if (stage) {
 	let lastWheel = 0;
 	let innerHasIt = false;
 
+	const chat = stage.querySelector<HTMLElement>(".phone");
+	let overChat = false;
+	let holdTimer = 0;
+
+	// Holding is the stage not being scrollable by hand (PhoneFrame's
+	// [data-hold]) rather than cancelling events: a swipe up the thread always
+	// drifts a little sideways, and cancelling that would cancel the scroll.
+	// Scripts can still scroll it.
+	const updateHold = () => {
+		clearTimeout(holdTimer);
+		const rest = lastWheel ? GESTURE_GAP_MS - (performance.now() - lastWheel) : 0;
+		if (rest > 0) holdTimer = window.setTimeout(updateHold, rest + 1);
+		else stage.toggleAttribute("data-hold", overChat && !twoScreens.matches);
+	};
+	// Mouse and trackpad only: a finger on a tablet can still swipe the row.
+	const track = (over: boolean) => (event: PointerEvent) => {
+		overChat = over && event.pointerType === "mouse";
+		updateHold();
+	};
+	chat?.addEventListener("pointerenter", track(true));
+	chat?.addEventListener("pointerleave", track(false));
+
 	const innerCanScroll = (target: EventTarget | null, deltaY: number) => {
-		// The chat thread, or on phones the stack of projects.
+		if (!twoScreens.matches) {
+			const thread = chat?.contains(target as Node) ? chat.querySelector<HTMLElement>("[data-ask-log]") : null;
+			return !!thread && thread.scrollHeight - thread.clientHeight > 1;
+		}
+		// The chat thread or the stack of projects.
 		const inner = (target as Element | null)?.closest?.<HTMLElement>("[data-ask-log], .lab-row");
 		if (!inner) return false;
 		const max = inner.scrollHeight - inner.clientHeight;
@@ -42,7 +70,12 @@ if (stage) {
 
 			const newGesture = event.timeStamp - lastWheel > GESTURE_GAP_MS;
 			lastWheel = event.timeStamp;
-			if (newGesture) innerHasIt = innerCanScroll(event.target, event.deltaY);
+			if (newGesture) {
+				innerHasIt = innerCanScroll(event.target, event.deltaY);
+				// The pointer events above normally got there first; this is
+				// for a page that loaded with the cursor already on the chat.
+				if (!twoScreens.matches) stage.toggleAttribute("data-hold", !!chat?.contains(event.target as Node));
+			}
 
 			// Taken already (the suggestions scroll sideways too), a pinch zoom,
 			// or a sideways swipe the browser handles.

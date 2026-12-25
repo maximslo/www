@@ -110,6 +110,11 @@ const squircle = `.squircle, .lab-tile:focus-visible > .lab-tile-media-el {
 		padding: 0 16px 16px;
 	}
 
+	/* The cursor is over the chat (row-scroll.ts): swipes don't move the row. */
+	.phone-stage[data-hold] {
+		overflow-x: hidden;
+	}
+
 	.phone-stage::-webkit-scrollbar {
 		display: none;
 	}
