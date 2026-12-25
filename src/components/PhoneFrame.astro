@@ -31,14 +31,22 @@ const outline = [
 	...corner.map(([x, y]) => `${near(x, "--corner-w")} ${far(y, "--corner-h")}`),
 	...back.map(([x, y]) => `${near(x, "--corner-w")} ${near(y, "--corner-h")}`),
 ];
-const squircle = `polygon(${outline.join(",")})`;
+// Worn by the chat, the projects beside it and an enlarged project: anything
+// with the class. (A focused project's media wears it too, inside its ring.)
+const squircle = `.squircle, .lab-tile:focus-visible > .lab-tile-media-el {
+	--corner-w: min(var(--corner-max-w), 50%);
+	--corner-h: min(var(--corner-max-h), 50%);
+	clip-path: polygon(${outline.join(",")});
+}`;
 ---
+
+<style is:inline is:global set:html={squircle}></style>
 
 <div class="phone-stage" data-phone-stage>
 	{/* `beside`: anything that scrolls along with the row but isn't in it. */}
 	<slot name="beside" />
 	<div class="phone-row">
-		<div class="phone" style={`--squircle: ${squircle}`}>
+		<div class="phone squircle">
 			<slot />
 		</div>
 		{/* `row`: continues to the right of the chat, sized off --phone-h and
@@ -136,6 +144,10 @@ const squircle = `polygon(${outline.join(",")})`;
 		--phone-top: var(--phone-top-lock, max(32px, (100svh - var(--phone-full-h)) / 2));
 		/* cqh: the visible area (above any keyboard) inside the stage's padding. */
 		--phone-h: min(var(--phone-full-h), 100cqh - var(--phone-top));
+		/* Half of a 464×406 frame; on anything smaller the corners meet
+		   midway. The projects' corners are the same size. */
+		--corner-max-w: 232px;
+		--corner-max-h: 203px;
 		display: flex;
 		align-items: flex-start;
 		/* The chat starts centred in the window; the row runs on from there. */
@@ -149,10 +161,6 @@ const squircle = `polygon(${outline.join(",")})`;
 		height: var(--phone-h);
 		/* Read by the chat too, to keep its scrollbar off the curved corners. */
 		--phone-radius: 60px;
-		/* Half of a 464×406 frame; a smaller frame's corners meet midway. */
-		--corner-w: min(232px, 50%);
-		--corner-h: min(203px, 50%);
-		clip-path: var(--squircle);
 		/* No padding: the chat runs edge to edge (so its scrollbar sits on the
 		   phone's edge) and insets its own content. */
 		background: #f5f5f5;
@@ -172,6 +180,9 @@ const squircle = `polygon(${outline.join(",")})`;
 		}
 
 		.phone-row {
+			/* Scaled to the projects' smaller size here, same proportions. */
+			--corner-max-w: 112px;
+			--corner-max-h: 98px;
 			padding-left: 0;
 		}
 
@@ -182,7 +193,7 @@ const squircle = `polygon(${outline.join(",")})`;
 			scroll-snap-align: start;
 			margin-top: 0;
 			height: 100cqh;
-			clip-path: none;
+			clip-path: none !important;
 			background: var(--color-bg-page);
 		}
 

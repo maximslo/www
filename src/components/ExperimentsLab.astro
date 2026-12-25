@@ -63,7 +63,7 @@ const tileStyle = (tile: LabTile) => {
 	// Inline rather than a custom property with a fallback: it has to beat
 	// .lab-tile's placeholder gradient, which would otherwise show through the
 	// matte on a `contain` tile.
-	if (tile.bg) parts.push(`background: ${tile.bg}`);
+	if (tile.bg) parts.push(`background: ${tile.bg}`, `--lab-tile-bg: ${tile.bg}`);
 	return parts.join("; ");
 };
 ---
@@ -91,7 +91,7 @@ const tileStyle = (tile: LabTile) => {
 
 			if (tile.video) {
 				return (
-				<button type="button" class="lab-tile lab-tile-media" style={style} {...meta}>
+				<button type="button" class="lab-tile lab-tile-media squircle" style={style} {...meta}>
 					{/* Loop and mute as v3/v4 did — the clip's first and last
 					    frames match, so native `loop` hides its own seam. But no
 					    `autoplay` and `preload="none"`: with a dozen tiles that
@@ -113,7 +113,7 @@ const tileStyle = (tile: LabTile) => {
 			}
 
 			return (
-				<button type="button" class="lab-tile lab-tile-media" style={style} {...meta}>
+				<button type="button" class="lab-tile lab-tile-media squircle" style={style} {...meta}>
 					<img
 						class="lab-tile-media-el"
 						src={tile.image}
@@ -139,7 +139,7 @@ const tileStyle = (tile: LabTile) => {
 	    "Visit project" link — landing a focus ring on it every time a tile is
 	    enlarged. `autofocus` on this unfocusable wrapper claims it instead. */}
 	<figure class="lightbox-figure" tabindex="-1" autofocus>
-		<div class="lightbox-stage"></div>
+		<div class="lightbox-stage squircle"></div>
 		<figcaption class="lightbox-caption">
 			<span class="lightbox-title"></span>
 			<a class="lightbox-action" target="_blank" rel="noopener noreferrer"></a>
@@ -169,7 +169,6 @@ const tileStyle = (tile: LabTile) => {
 		flex: none;
 		height: var(--phone-h);
 		aspect-ratio: var(--lab-tile-aspect, 4 / 5);
-		border-radius: var(--lab-tile-radius);
 		background: linear-gradient(145deg, #fff, #f1f1f1);
 		box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
 	}
@@ -196,9 +195,17 @@ const tileStyle = (tile: LabTile) => {
 		outline: none;
 	}
 
+	/* An outline would be clipped away with the corners, so the ring is the
+	   tile itself showing black around its media. */
 	button.lab-tile:focus-visible {
-		outline: 2px solid #000;
-		outline-offset: 3px;
+		background: #000 !important;
+	}
+
+	button.lab-tile:focus-visible > .lab-tile-media-el {
+		inset: 3px;
+		width: calc(100% - 6px);
+		height: calc(100% - 6px);
+		background: var(--lab-tile-bg, transparent);
 	}
 
 	.lightbox-figure:focus {
@@ -358,7 +365,6 @@ const tileStyle = (tile: LabTile) => {
 	   run past the viewport. */
 	.lightbox-stage {
 		position: relative;
-		border-radius: var(--lab-tile-radius);
 		overflow: hidden;
 		background: var(--lightbox-bg, transparent);
 		pointer-events: auto;
@@ -420,7 +426,6 @@ const tileStyle = (tile: LabTile) => {
 	   makes the left one. */
 	@media (width <= 768px) {
 		.lab-row {
-			--lab-tile-radius: 8px;
 			flex-direction: column;
 			gap: 9px;
 			width: calc(100cqw - 20px);

@@ -31,13 +31,6 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const announceVeil = (opacity: 0 | 1, duration: number) =>
 	document.dispatchEvent(new CustomEvent("lab-lightbox:veil", { detail: { opacity, duration, easing: VEIL_EASING } }));
 
-// Phones and tablets. Counter-scaling the corner radius means repainting the
-// stage — a decoded video at full size — on every frame, which a mobile GPU
-// feels far more than a desktop one. The mismatch it corrects is also smaller
-// there, since a tile is a bigger fraction of the screen and the scale factor is
-// nearer 1, so the trade goes the other way and the radius is left alone.
-const compact = window.matchMedia("(max-width: 900px), (pointer: coarse)");
-
 // Leaves room for the caption under the media and air around it.
 const MAX_WIDTH = 0.86;
 const MAX_HEIGHT = 0.78;
@@ -197,6 +190,11 @@ if (dialog && veil && stage && caption && titleEl && actionEl && detailEl) {
 		const sx = from.width / to.width;
 		const sy = from.height / to.height;
 
+		// The enlarged copy's squircle corners are the tile's, scaled up as much
+		// as it is, so the outline is the same shape from first frame to last.
+		stage.style.setProperty("--corner-max-w", `${parseFloat(tileStyle.getPropertyValue("--corner-max-w")) / sx}px`);
+		stage.style.setProperty("--corner-max-h", `${parseFloat(tileStyle.getPropertyValue("--corner-max-h")) / sy}px`);
+
 		if (reducedMotion.matches) return;
 
 		// The close animations hold their end state with fill: forwards. Left in
@@ -213,18 +211,8 @@ if (dialog && veil && stage && caption && titleEl && actionEl && detailEl) {
 		});
 		announceVeil(1, VEIL_DURATION);
 
-		// A scaled corner radius renders scaled too: at sx ≈ 0.42 the stage's 12px
-		// would draw as 5px while the tile it's growing out of draws a full 12px.
-		// Countering it by 1/scale keeps the rendered corner constant, so the
-		// stage's corners match the tile's at the frame they trade places.
-		const radius = parseFloat(getComputedStyle(stage).borderTopLeftRadius) || 0;
 		const from0 = { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` };
 		const to0 = { transform: "translate(0, 0) scale(1, 1)" };
-
-		if (!compact.matches) {
-			Object.assign(from0, { borderRadius: `${radius / sx}px` });
-			Object.assign(to0, { borderRadius: `${radius}px` });
-		}
 
 		// Promoted for the duration only. Left on permanently it would pin a
 		// compositor layer per lightbox, which is its own memory cost on mobile.
@@ -293,18 +281,11 @@ if (dialog && veil && stage && caption && titleEl && actionEl && detailEl) {
 		// No opacity here: fading the stage out as it shrinks means it lands
 		// part-transparent and then jumps to full when the tile is refilled. Kept
 		// solid, the handover happens between two identical opaque frames.
-		const scaleDown = to.width / from.width;
-		const radius = parseFloat(getComputedStyle(stage).borderTopLeftRadius) || 0;
 
 		const shrinkFrom = { transform: "translate(0, 0) scale(1, 1)" };
 		const shrinkTo = {
-			transform: `translate(${dx}px, ${dy}px) scale(${scaleDown}, ${to.height / from.height})`,
+			transform: `translate(${dx}px, ${dy}px) scale(${to.width / from.width}, ${to.height / from.height})`,
 		};
-
-		if (!compact.matches) {
-			Object.assign(shrinkFrom, { borderRadius: `${radius}px` });
-			Object.assign(shrinkTo, { borderRadius: `${radius / scaleDown}px` });
-		}
 
 		stage.style.willChange = "transform";
 		const shrink = stage.animate([shrinkFrom, shrinkTo], { duration, easing: EASING });
