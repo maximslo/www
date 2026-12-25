@@ -26,7 +26,7 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 /**
  * Announced as the page behind starts to blur (opacity 1) or sharpen again
  * (0), with the veil's timing, so things outside the lightbox can fade in
- * step with it (the portfolio page's Chat pill).
+ * step with it (nothing listens at the moment).
  */
 const announceVeil = (opacity: 0 | 1, duration: number) =>
 	document.dispatchEvent(new CustomEvent("lab-lightbox:veil", { detail: { opacity, duration, easing: VEIL_EASING } }));

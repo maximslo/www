@@ -8,6 +8,9 @@ export default defineConfig({
   // custom apex domain (served at the root) — no `base` needed
   site: 'https://maximslo.com',
 
+  // The projects used to have a page of their own.
+  redirects: { '/portfolio': '/#projects' },
+
   // Pages stay prerendered (static) by default; only routes that set
   // `export const prerender = false` (the /api/chat endpoint) run as
   // Vercel functions.

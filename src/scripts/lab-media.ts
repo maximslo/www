@@ -21,6 +21,20 @@ const ROOT_MARGIN = "600px";
 // stays, so pausing is invisible.
 const PLAY_MARGIN = "200px";
 
+// Margins only stretch the observer's own root, so in the home page's sideways
+// row that has to be the row's scroller, not the window. On phones the projects
+// scroll down in a box of their own inside it, which takes `scrollMargin`
+// (newer than TypeScript's types; ignored where it isn't supported).
+const root = document.querySelector<HTMLElement>(".lab-row")?.closest<HTMLElement>("[data-phone-stage]") ?? null;
+
+// No dragging the photos and videos out of the page (lab-light.css covers
+// WebKit; this covers the rest).
+document.addEventListener("dragstart", (event) => {
+	if ((event.target as Element | null)?.closest?.("img, video")) event.preventDefault();
+});
+
+const near = (margin: string) => ({ root, rootMargin: margin, scrollMargin: margin }) as IntersectionObserverInit;
+
 const reveal = (cover: HTMLElement | null) => cover?.classList.add("is-loaded");
 
 document.querySelectorAll<HTMLElement>(".lab-tile-media").forEach((tile) => {
@@ -46,14 +60,13 @@ document.querySelectorAll<HTMLElement>(".lab-tile-media").forEach((tile) => {
 	// that's already available. Revealing on the poster shows the real frame
 	// immediately, and the swap to the playing video is invisible — it's the
 	// same image. <video> fires nothing for its poster, hence the proxy load.
-	const poster = media.getAttribute("poster");
-
-	if (poster) {
+	const showPoster = (poster: string | null | undefined) => {
+		if (!poster) return;
 		const probe = new Image();
 		probe.addEventListener("load", () => reveal(cover), { once: true });
 		probe.src = poster;
 		if (probe.complete && probe.naturalWidth > 0) reveal(cover);
-	}
+	};
 
 	// Attach the source only once the tile is near the viewport — this is what
 	// keeps the below-the-fold clips off the initial load.
@@ -61,6 +74,11 @@ document.querySelectorAll<HTMLElement>(".lab-tile-media").forEach((tile) => {
 		(entries, self) => {
 			for (const entry of entries) {
 				if (!entry.isIntersecting) continue;
+				// Posters wait too: most of the row starts well off screen.
+				if (media.dataset.poster) {
+					media.poster = media.dataset.poster;
+					showPoster(media.poster);
+				}
 				const src = media.dataset.src;
 				if (src && !media.src) {
 					media.src = src;
@@ -70,7 +88,7 @@ document.querySelectorAll<HTMLElement>(".lab-tile-media").forEach((tile) => {
 				self.disconnect();
 			}
 		},
-		{ rootMargin: ROOT_MARGIN },
+		near(ROOT_MARGIN),
 	);
 
 	loader.observe(tile);
@@ -84,7 +102,7 @@ document.querySelectorAll<HTMLElement>(".lab-tile-media").forEach((tile) => {
 				else media.pause();
 			}
 		},
-		{ rootMargin: PLAY_MARGIN },
+		near(PLAY_MARGIN),
 	);
 
 	player.observe(tile);

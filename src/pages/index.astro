@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import AskMe from "../components/AskMe.astro";
+import ExperimentsLab from "../components/ExperimentsLab.astro";
 import PhoneFrame from "../components/PhoneFrame.astro";
 import { INTRO_NAME, META_DESCRIPTION } from "../config/intro";
 
@@ -8,16 +9,18 @@ import { INTRO_NAME, META_DESCRIPTION } from "../config/intro";
 const [first, ...rest] = INTRO_NAME.split(" ");
 ---
 
-{/* Just the chat, in a phone. No reveal slot, so BaseLayout renders the white
+{/* The chat, with the projects running on to its right. No reveal slot, so BaseLayout renders the white
     sheet alone and canvas-reveal.ts stands down. */}
 <BaseLayout title={INTRO_NAME} description={META_DESCRIPTION}>
-	{/* My name, top left beside the phone, set like the messages. Desktop
-	    only: at phone widths the chat fills the screen. */}
-	<p class="site-name">
-		<span class="site-name-line">{first}</span>{" "}<span class="site-name-line">{rest.join(" ")}</span>
-	</p>
 	<PhoneFrame>
+		{/* My name, top left beside the chat, set like the messages. It scrolls
+		    away with the row. Desktop only: at phone widths the chat fills the
+		    screen. */}
+		<p class="site-name" slot="beside">
+			<span class="site-name-line">{first}</span>{" "}<span class="site-name-line">{rest.join(" ")}</span>
+		</p>
 		<AskMe layout="phone" />
+		<ExperimentsLab slot="row" />
 	</PhoneFrame>
 </BaseLayout>
 

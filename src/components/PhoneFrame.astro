@@ -35,8 +35,15 @@ const squircle = `polygon(${outline.join(",")})`;
 ---
 
 <div class="phone-stage" data-phone-stage>
-	<div class="phone" style={`--squircle: ${squircle}`}>
-		<slot />
+	{/* `beside`: anything that scrolls along with the row but isn't in it. */}
+	<slot name="beside" />
+	<div class="phone-row">
+		<div class="phone" style={`--squircle: ${squircle}`}>
+			<slot />
+		</div>
+		{/* `row`: continues to the right of the chat, sized off --phone-h and
+		    --phone-top, below. */}
+		<slot name="row" />
 	</div>
 </div>
 
@@ -86,13 +93,19 @@ const squircle = `polygon(${outline.join(",")})`;
 		max-height: 100%;
 		transform: translateY(var(--vv-top, 0px));
 		container-type: size;
-		display: flex;
-		justify-content: center;
-		align-items: flex-start;
+		/* The whole page is one row that scrolls sideways, as on
+		   by.jero.zone, with no scrollbar. An up-and-down wheel moves it too
+		   (row-scroll.ts). */
+		overflow: auto hidden;
+		scrollbar-width: none;
 		/* Only a small gap under the phone: that's all there is between it and
 		   an open keyboard. With no keyboard the phone is centred by its own
 		   top margin, which already keeps it clear of the bottom bars. */
 		padding: 0 16px 16px;
+	}
+
+	.phone-stage::-webkit-scrollbar {
+		display: none;
 	}
 
 	/* A wide squircle, 502×439 (8:7) at most, after the sky tiles on
@@ -105,7 +118,7 @@ const squircle = `polygon(${outline.join(",")})`;
 	   browser's bars showing, which a keyboard never changes. So with the
 	   keyboard up the phone keeps its width, corners and top edge, and only
 	   its bottom edge moves up to sit above the keys. */
-	.phone {
+	.phone-row {
 		/* Room under the phone with no keyboard: clears the home indicator and
 		   floating bottom bars (viewport-fit=cover is set in BaseLayout). */
 		--phone-gap-bottom: max(32px, env(safe-area-inset-bottom) + 16px);
@@ -121,10 +134,19 @@ const squircle = `polygon(${outline.join(",")})`;
 		--phone-full-h: min(var(--phone-w) * 7 / 8, 100svh - 32px - var(--phone-gap-bottom));
 		/* Centred on the keyboard-less screen, at least 32px down. */
 		--phone-top: var(--phone-top-lock, max(32px, (100svh - var(--phone-full-h)) / 2));
+		/* cqh: the visible area (above any keyboard) inside the stage's padding. */
+		--phone-h: min(var(--phone-full-h), 100cqh - var(--phone-top));
+		display: flex;
+		align-items: flex-start;
+		/* The chat starts centred in the window; the row runs on from there. */
+		padding-left: calc((100cqw - var(--phone-w)) / 2);
+	}
+
+	.phone {
+		flex: none;
 		width: var(--phone-w);
 		margin-top: var(--phone-top);
-		/* cqh: the visible area (above any keyboard) inside the stage's padding. */
-		height: min(var(--phone-full-h), 100cqh - var(--phone-top));
+		height: var(--phone-h);
 		/* Read by the chat too, to keep its scrollbar off the curved corners. */
 		--phone-radius: 60px;
 		/* Half of a 464×406 frame; a smaller frame's corners meet midway. */
@@ -145,11 +167,19 @@ const squircle = `polygon(${outline.join(",")})`;
 		.phone-stage {
 			padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
 				env(safe-area-inset-left);
+			/* Two screens side by side: the chat, then what's in the row. */
+			scroll-snap-type: x mandatory;
+		}
+
+		.phone-row {
+			padding-left: 0;
 		}
 
 		.phone {
 			--phone-radius: 0px;
-			width: 100%;
+			/* Short of the edge, so a sliver of the projects shows. */
+			width: calc(100cqw - 14px);
+			scroll-snap-align: start;
 			margin-top: 0;
 			height: 100cqh;
 			clip-path: none;
@@ -183,6 +213,8 @@ const squircle = `polygon(${outline.join(",")})`;
 </style>
 
 <script>
+	import "../scripts/row-scroll";
+
 	// Keep the stage on the visual viewport: the part of the page actually on
 	// screen, above the keyboard and between the browser's bars.
 	const stage = document.querySelector<HTMLElement>("[data-phone-stage]");
@@ -442,7 +474,8 @@ const squircle = `polygon(${outline.join(",")})`;
 	// rotation, the keyboard closing) and frozen while one is, since some
 	// browsers (Chrome on iOS) shrink the whole viewport for the keyboard.
 	const phone = stage?.querySelector<HTMLElement>(".phone");
-	if (phone) {
+	const row = stage?.querySelector<HTMLElement>(".phone-row");
+	if (phone && row) {
 		const typing = () => {
 			const el = document.activeElement;
 			return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || (el as HTMLElement | null)?.isContentEditable === true;
@@ -451,11 +484,11 @@ const squircle = `polygon(${outline.join(",")})`;
 		const lock = () => {
 			lockFrame = 0;
 			if (typing()) return;
-			phone.style.removeProperty("--phone-w-lock");
-			phone.style.removeProperty("--phone-top-lock");
+			row.style.removeProperty("--phone-w-lock");
+			row.style.removeProperty("--phone-top-lock");
 			const cs = getComputedStyle(phone);
-			phone.style.setProperty("--phone-w-lock", cs.width);
-			phone.style.setProperty("--phone-top-lock", cs.marginTop);
+			row.style.setProperty("--phone-w-lock", cs.width);
+			row.style.setProperty("--phone-top-lock", cs.marginTop);
 		};
 		const scheduleLock = () => {
 			if (!lockFrame) lockFrame = requestAnimationFrame(lock);

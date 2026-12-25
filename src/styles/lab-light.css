@@ -1,0 +1,61 @@
+/* The projects (ExperimentsLab) were built for near-black, and sit on the home
+   page's white. Their colours all come from these, so they're swapped for the
+   page's own: the surface, then the text and dotted link rules. */
+/* (:root twice: global.css sets them on :root, which outranks html.) */
+:root:root {
+	--color-bg-reveal: var(--color-bg-page);
+	--color-text-on-reveal: var(--color-text-primary);
+	--color-text-on-reveal-dim: var(--color-text-secondary);
+	--color-link-line-on-reveal: var(--color-link-line);
+}
+
+/* Hovered links went white, which here is invisible: black instead.
+   (!important: the section's own rules are scoped, so more specific.) */
+.lightbox-action:hover,
+.lightbox-action:focus-visible {
+	color: #000 !important;
+	border-color: #000 !important;
+}
+
+/* An enlarged project's caption, set like my name and the messages: 15px
+   scaled up 1.1, so SF Pro draws it at their optical size. Laid
+   out at 1/1.1 of the media's width and scaled from its centre, so it
+   still spans exactly the media's width (title left, link right). */
+.lightbox-caption.lightbox-caption {
+	max-width: calc(var(--lightbox-width, 100%) / 1.1);
+	transform: scale(1.1);
+	transform-origin: top center;
+}
+
+/* Too narrow for title and detail side by side at that size (both
+   wrapped): stacked, the detail or link under the title. */
+@media (width <= 768px) {
+	.lightbox-caption.lightbox-caption {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 2px;
+	}
+
+	.lightbox-action.lightbox-action,
+	.lightbox-detail.lightbox-detail {
+		margin-left: 0;
+	}
+}
+
+/* Photos and videos can't be dragged off the page, selected, or long-
+   pressed for iOS's preview and save menu, in the grid or enlarged.
+   Taps still open them. (lab-media.ts covers dragging elsewhere.) */
+.lab-row img,
+.lab-row video,
+.lab-lightbox img,
+.lab-lightbox video {
+	-webkit-user-drag: none;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+
+/* The enlarged view's veil: a white frost over the grid, not a dark one. */
+.lightbox-veil {
+	background: rgba(255, 255, 255, 0.82) !important;
+}

@@ -1795,9 +1795,9 @@ const TAIL_PATH = "M25.924 16.6489C24.6144 20 3.5 7 0 0H25.924C16.5 10.5 27.2336
 			if (match[1]) {
 				link.href = `mailto:${label}`;
 			} else if (PORTFOLIO_LINK.test(label)) {
-				// My own portfolio page: opens in place, not a new tab, and its
-				// back button returns to this chat.
-				link.href = "/portfolio";
+				// The projects, further along this same page: row-scroll.ts
+				// slides over to them.
+				link.href = "/#projects";
 			} else {
 				link.href = /^https?:\/\//i.test(label) ? label : `https://${label}`;
 				link.target = "_blank";
@@ -2177,7 +2177,7 @@ const TAIL_PATH = "M25.924 16.6489C24.6144 20 3.5 7 0 0H25.924C16.5 10.5 27.2336
 	}
 
 	/* ---------- Kept across page loads ----------
-	   The thread lives only on the page, so leaving for /portfolio (or any
+	   The thread lives only on the page, so leaving the page (for any
 	   link in this tab) and coming back would show a fresh greeting while the
 	   server still has the conversation. So the thread is saved for the tab
 	   (sessionStorage, like the session id it belongs to) whenever the page
