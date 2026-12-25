@@ -43,8 +43,6 @@ const squircle = `.squircle, .lab-tile:focus-visible > .lab-tile-media-el {
 <style is:inline is:global set:html={squircle}></style>
 
 <div class="phone-stage" data-phone-stage>
-	{/* `beside`: anything that scrolls along with the row but isn't in it. */}
-	<slot name="beside" />
 	<div class="phone-row">
 		<div class="phone squircle">
 			<slot />
@@ -138,10 +136,13 @@ const squircle = `.squircle, .lab-tile:focus-visible > .lab-tile-media-el {
 			--phone-w-lock,
 			min(502px, 100vw - 380px)
 		);
+		/* The row passes under my name at the top left (index.astro), so in a
+		   short window it stays below it and gets shorter instead. */
+		--phone-min-top: 88px;
 		/* 8:7, or whatever the screen has room for. */
-		--phone-full-h: min(var(--phone-w) * 7 / 8, 100svh - 32px - var(--phone-gap-bottom));
-		/* Centred on the keyboard-less screen, at least 32px down. */
-		--phone-top: var(--phone-top-lock, max(32px, (100svh - var(--phone-full-h)) / 2));
+		--phone-full-h: min(var(--phone-w) * 7 / 8, 100svh - var(--phone-min-top) - var(--phone-gap-bottom));
+		/* Centred on the keyboard-less screen, where there's room. */
+		--phone-top: var(--phone-top-lock, max(var(--phone-min-top), (100svh - var(--phone-full-h)) / 2));
 		/* cqh: the visible area (above any keyboard) inside the stage's padding. */
 		--phone-h: min(var(--phone-full-h), 100cqh - var(--phone-top));
 		/* Half of a 464×406 frame; on anything smaller the corners meet
