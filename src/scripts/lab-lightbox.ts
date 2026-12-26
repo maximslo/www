@@ -118,12 +118,6 @@ if (dialog && veil && stage && caption && titleEl && actionEl && detailEl) {
 		el.hidden = !value;
 	};
 
-	/** The media's own pixel size, which the enlarged box is fitted to. */
-	const naturalSize = (el: HTMLElement) =>
-		el instanceof HTMLVideoElement
-			? { w: el.videoWidth || 16, h: el.videoHeight || 9 }
-			: { w: (el as HTMLImageElement).naturalWidth || 16, h: (el as HTMLImageElement).naturalHeight || 9 };
-
 	const open = (tile: HTMLElement) => {
 		const media = tile.querySelector<HTMLElement>(".lab-tile-media-el");
 		if (!media) return;
@@ -169,8 +163,9 @@ if (dialog && veil && stage && caption && titleEl && actionEl && detailEl) {
 		}
 		caption.hidden = !tile.dataset.title && !href && !tile.dataset.detail;
 
-		// Size the stage to the media, capped to the viewport.
-		const { w, h } = naturalSize(media);
+		// The tile's own shape, capped to the viewport. Not the file's: some tiles
+		// crop theirs, and growing from one shape to another would squash it.
+		const { width: w, height: h } = tile.getBoundingClientRect();
 		const capW = window.innerWidth * MAX_WIDTH;
 		const capH = window.innerHeight * MAX_HEIGHT;
 		const scale = Math.min(capW / w, capH / h);
