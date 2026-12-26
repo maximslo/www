@@ -113,7 +113,9 @@ export function enlargeCard(page: Document, carousel: HTMLElement, fades: Elemen
 		for (const element of [view, card]) element.getAnimations().forEach((animation) => animation.cancel());
 		root.classList.remove("card-open");
 		const timing: KeyframeAnimationOptions = { duration: still.matches ? 0 : CLOSE_DURATION, easing: EASING, fill: "forwards" };
-		view.animate([{ clipPath: clipPath === "none" ? UNCLIPPED : clipPath }, clipped()], timing);
+		// Quicker than the card, so it slips in behind the phone's edge instead of
+		// sliding over it on the last stretch.
+		view.animate([{ clipPath: clipPath === "none" ? UNCLIPPED : clipPath }, clipped()], { ...timing, duration: Number(timing.duration) / 2 });
 		const shrink = card.animate([{ transform, boxShadow }, inPlace(card, item)], timing);
 		shrink.finished.finally(() => {
 			item!.style.opacity = "";
