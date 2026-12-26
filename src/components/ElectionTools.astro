@@ -1,0 +1,290 @@
+---
+/**
+ * The election tools box from live.jpg as a working thing: pick a chamber and
+ * the numbers count and the bar moves. Ported from maximslo/election-map (its
+ * figures, type, colours and timing), laid out to live.jpg.
+ *
+ * It's laid out in the picture's own pixels (880 across), `--u` being one of
+ * them, so it scales with the tile.
+ */
+const CHAMBERS = [
+	{ id: "president", label: "President", total: 538, majority: 270, dem: 306, rep: 232 },
+	// 50, not 51: the vice president breaks ties.
+	{ id: "senate", label: "Senate", total: 100, majority: 50, dem: 35, rep: 46 },
+	{ id: "house", label: "House", total: 435, majority: 218, dem: 192, rep: 199 },
+];
+const FIRST = 1;
+
+const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
+	style: [
+		`--dem-share: ${(dem / total) * 100}%`,
+		`--rep-share: ${(rep / total) * 100}%`,
+		`--majority: ${(majority / total) * 100}%`,
+		// Three digits take more room than two, so the bar gives them some: they
+		// end up in line with the tabs' outer edges.
+		`--give: ${Math.max(dem, rep) > 99 ? 20 : 0}`,
+	].join("; "),
+	counts: [dem, rep],
+	majority,
+	summary: `Democrats ${dem}, Republicans ${rep}, ${total - dem - rep} undecided of ${total}, ${majority} for a majority`,
+}));
+---
+
+<div class="tools" data-election-tools data-looks={JSON.stringify(looks)} style={looks[FIRST].style}>
+	<div class="card">
+		<span class="live">LIVE</span>
+		{/* The Times' T, from Simple Icons. */}
+		<svg class="logo" viewBox="3.27 0 18.01 24" aria-hidden="true"><path d="M21.272,14.815h-0.098c-0.747,2.049-2.335,3.681-4.363,4.483v-4.483l2.444-2.182l-2.444-2.182V7.397 c2.138,0.006,3.885-1.703,3.927-3.84c0-2.629-2.509-3.556-3.927-3.556c-0.367-0.007-0.734,0.033-1.091,0.12v0.131h0.556 c0.801-0.141,1.565,0.394,1.706,1.195C17.99,1.491,17.996,1.537,18,1.583c-0.033,0.789-0.7,1.401-1.488,1.367 c-0.02-0.001-0.041-0.002-0.061-0.004c-2.444,0-5.323-1.985-8.454-1.985C5.547,0.83,3.448,2.692,3.284,5.139 C3.208,6.671,4.258,8.031,5.76,8.346v-0.12C5.301,7.931,5.041,7.407,5.084,6.862c0.074-1.015,0.957-1.779,1.973-1.705 C7.068,5.159,7.08,5.16,7.091,5.161c2.629,0,6.872,2.182,9.501,2.182h0.098v3.142l-2.444,2.182l2.444,2.182v4.549 c-0.978,0.322-2.003,0.481-3.033,0.469c-1.673,0.084-3.318-0.456-4.614-1.516l4.429-1.985V7.451l-6.196,2.727 c0.592-1.75,1.895-3.168,3.589-3.905V6.175c-4.516,1.004-8.138,4.243-8.138,8.705c0,5.193,4.025,9.12,9.818,9.12 c6.011,0,8.727-4.363,8.727-8.814V14.815z M8.858,18.186c-1.363-1.362-2.091-3.235-2.007-5.16c-0.016-0.88,0.109-1.756,0.371-2.596 l2.051-0.938v8.476L8.858,18.186z" /></svg>
+
+		<div class="tabs" role="tablist" aria-label="Chamber" style={`--at: ${FIRST}`}>
+			<span class="pill" aria-hidden="true"></span>
+			{
+				CHAMBERS.map(({ id, label }, i) => (
+					<button type="button" role="tab" id={`election-${id}`} aria-controls="election-result" aria-selected={String(i === FIRST)} tabindex={i === FIRST ? 0 : -1}>
+						{label}
+					</button>
+				))
+			}
+		</div>
+
+		<div class="result" role="tabpanel" id="election-result" aria-labelledby={`election-${CHAMBERS[FIRST].id}`}>
+			<div class="bar" role="img" aria-label={looks[FIRST].summary}>
+				<span class="count dem">{CHAMBERS[FIRST].dem}</span>
+				<span class="party dem">Dem.</span>
+				<span class="party rep">Rep.</span>
+				<span class="share dem"></span>
+				<span class="share rep"></span>
+				<span class="line"><span class="majority">{CHAMBERS[FIRST].majority}</span></span>
+				<span class="count rep">{CHAMBERS[FIRST].rep}</span>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+	// The bar's own transition, so the numbers land with it.
+	const DURATION = 600;
+	const bezier = (a: number, b: number, t: number) => 3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t * t * b + t ** 3;
+	const ease = (time: number) => {
+		let low = 0, high = 1;
+		for (let i = 0; i < 20; i++) {
+			const middle = (low + high) / 2;
+			if (bezier(0.3, 0.9, middle) < time) low = middle;
+			else high = middle;
+		}
+		return bezier(0.9, 1, high);
+	};
+	const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+	document.querySelectorAll<HTMLElement>("[data-election-tools]").forEach((tools) => {
+		const looks: { style: string; counts: number[]; majority: number; summary: string }[] = JSON.parse(tools.dataset.looks!);
+		const list = tools.querySelector<HTMLElement>("[role=tablist]")!;
+		const tabs = [...list.querySelectorAll<HTMLElement>("[role=tab]")];
+		const counts = [...tools.querySelectorAll<HTMLElement>(".count")];
+		let frame = 0;
+		const count = (to: number[]) => {
+			cancelAnimationFrame(frame);
+			const from = counts.map((element) => Number(element.textContent));
+			const start = performance.now();
+			const step = () => {
+				const time = still.matches ? 1 : Math.min((performance.now() - start) / DURATION, 1);
+				const done = time < 1 ? ease(time) : 1;
+				counts.forEach((element, i) => (element.textContent = String(Math.round(from[i] + (to[i] - from[i]) * done))));
+				if (time < 1) frame = requestAnimationFrame(step);
+			};
+			step();
+		};
+
+		const pick = (index: number) => {
+			tabs.forEach((tab, i) => {
+				tab.setAttribute("aria-selected", String(i === index));
+				tab.tabIndex = i === index ? 0 : -1;
+			});
+			list.style.setProperty("--at", String(index));
+			// The styles move the bar and the tab from wherever they are.
+			tools.style.cssText = looks[index].style;
+			count(looks[index].counts);
+			tools.querySelector(".majority")!.textContent = String(looks[index].majority);
+			tools.querySelector(".bar")!.setAttribute("aria-label", looks[index].summary);
+			tools.querySelector("[role=tabpanel]")!.setAttribute("aria-labelledby", tabs[index].id);
+		};
+		tabs.forEach((tab, index) => tab.addEventListener("click", () => pick(index)));
+		list.addEventListener("keydown", (event) => {
+			const at = tabs.indexOf(document.activeElement as HTMLElement);
+			const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: tabs.length - 1 }[event.key];
+			if (at < 0 || to === undefined) return;
+			event.preventDefault();
+			const index = (to + tabs.length) % tabs.length;
+			pick(index);
+			tabs[index].focus();
+		});
+	});
+</script>
+
+<style>
+	@font-face { font-family: Franklin; font-weight: 300; font-display: swap; src: url(/fonts/franklin/franklin-normal-300.woff2) format("woff2") }
+	@font-face { font-family: Franklin; font-weight: 500; font-display: swap; src: url(/fonts/franklin/franklin-normal-500.woff2) format("woff2") }
+	@font-face { font-family: Franklin; font-weight: 600; font-display: swap; src: url(/fonts/franklin/franklin-normal-600.woff2) format("woff2") }
+	@font-face { font-family: Franklin; font-weight: 700; font-display: swap; src: url(/fonts/franklin/franklin-normal-700.woff2) format("woff2") }
+
+	.tools {
+		/* The script counts to the same time and curve. */
+		--move: 600ms cubic-bezier(0.3, 0.9, 0.9, 1);
+		position: absolute;
+		inset: 0;
+		container-type: inline-size;
+		font-family: Franklin, "Helvetica Neue", Helvetica, Arial, sans-serif;
+		line-height: 1;
+		user-select: none;
+		-webkit-user-select: none;
+	}
+
+	.card {
+		--u: calc(100cqw / 880);
+		position: absolute;
+		left: calc(99.5 * var(--u));
+		top: calc(236.5 * var(--u));
+		width: calc(686 * var(--u));
+		height: calc(360 * var(--u));
+		border-radius: calc(27 * var(--u));
+		background: #fdfdfd;
+	}
+
+	.live {
+		position: absolute;
+		left: calc(50 * var(--u));
+		top: calc(38 * var(--u));
+		font-size: calc(26.5 * var(--u));
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		color: #db080f;
+	}
+
+	.logo {
+		position: absolute;
+		left: calc(606.5 * var(--u));
+		top: calc(36.5 * var(--u));
+		width: calc(25 * var(--u));
+	}
+
+	.tabs {
+		position: absolute;
+		left: calc(44.5 * var(--u));
+		top: calc(105.5 * var(--u));
+		width: calc(595 * var(--u));
+		height: calc(76 * var(--u));
+		box-sizing: border-box;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		padding: calc(6.5 * var(--u));
+		border: calc(2.4 * var(--u)) solid #dadada;
+		border-radius: calc(11 * var(--u));
+	}
+
+	.pill {
+		position: absolute;
+		inset: calc(6.5 * var(--u));
+		width: calc((100% - 13 * var(--u)) / 3);
+		border-radius: calc(8 * var(--u));
+		background: #dfdfdf;
+		transform: translateX(calc(var(--at) * 100%));
+		transition: transform var(--move);
+	}
+
+	button {
+		position: relative;
+		appearance: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		font: inherit;
+		font-size: calc(30.5 * var(--u));
+		font-weight: 300;
+		color: #808080;
+		cursor: pointer;
+		transition: color 150ms;
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	@media (hover: hover) {
+		button:hover { color: #333 }
+	}
+
+	button[aria-selected="true"] {
+		font-weight: 600;
+		color: #000;
+	}
+
+	button:focus-visible {
+		outline: calc(3 * var(--u)) solid #000;
+		border-radius: calc(8 * var(--u));
+	}
+
+	.bar {
+		position: absolute;
+		left: calc((153.5 + var(--give)) * var(--u));
+		right: calc((158.5 + var(--give)) * var(--u));
+		top: calc(258 * var(--u));
+		height: calc(29.5 * var(--u));
+		background: #e6e6e6;
+		transition: left var(--move), right var(--move);
+	}
+
+	.bar span {
+		position: absolute;
+		white-space: nowrap;
+	}
+
+	.dem { color: #026baa }
+	.rep { color: #d22e31 }
+
+	.bar .share {
+		inset-block: 0;
+		background: currentColor;
+		transition: width var(--move);
+	}
+	.share.dem { left: 0; width: var(--dem-share) }
+	.share.rep { right: 0; width: var(--rep-share) }
+
+	.bar .count {
+		/* Its digits stand on the bar's own bottom edge. */
+		bottom: calc(-11.5 * var(--u));
+		font-size: calc(69.5 * var(--u));
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+	}
+	.count.dem { right: calc(100% + 13 * var(--u)) }
+	.count.rep { left: calc(100% + 13 * var(--u)) }
+
+	.bar .party {
+		bottom: calc(100% + 6.5 * var(--u));
+		font-size: calc(34.5 * var(--u));
+		font-weight: 600;
+	}
+	.party.dem { left: 0 }
+	.party.rep { right: 0 }
+
+	.bar .line {
+		left: var(--majority);
+		top: 0;
+		width: max(1px, calc(2 * var(--u)));
+		height: calc(37 * var(--u));
+		background: #000;
+		transform: translateX(-50%);
+	}
+
+	.line .majority {
+		left: 50%;
+		top: calc(100% + 5 * var(--u));
+		transform: translateX(-50%);
+		font-size: calc(27 * var(--u));
+		font-weight: 500;
+		font-variant-numeric: tabular-nums;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.tools { --move: 0s }
+	}
+</style>
