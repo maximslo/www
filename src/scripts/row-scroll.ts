@@ -105,6 +105,10 @@ if (stage) {
 		// The mock keeps every touch that starts on the carousel. In the stack on
 		// phones, up and down has to scroll the projects.
 		carousel.style.touchAction = "pan-y pinch-zoom";
+		// Zoomed out a little from the mock's own framing (1.674vh, 9.5vh), for
+		// more room around the phone. Everything in it is sized in rem.
+		page.documentElement.style.fontSize = "min(1.42vh, 1.9vw)";
+		page.querySelector<HTMLElement>(".phone")!.style.bottom = "13vh";
 
 		let carouselHasIt = false;
 		page.addEventListener(
