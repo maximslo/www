@@ -108,8 +108,9 @@ if (stage) {
 		// above "Keepsakes" to just under "You Went!", without the tab bar. The fade to white at the
 		// bottom goes too, or that edge would be lost on the white page.
 		screen: `
-			@font-face { font-family: Geist; font-weight: 700; src: url(/fonts/geist-bold.woff2) format("woff2") }
-			.h { font-weight: 700 }
+			/* Between the mock's own SemiBold and Bold: cut from the variable Geist. */
+			@font-face { font-family: Geist; font-weight: 650; src: url(/fonts/geist-650.woff2) format("woff2") }
+			.h { font-weight: 650 }
 			html { font-size: calc(100vw / 39) }
 			body { background: #fbe3e4 }
 			.bg, .btn, .add, .fade, .home { display: none }
@@ -119,11 +120,11 @@ if (stage) {
 			   from the tile's sides: the chat's own 35px inset
 			   (its 32px --screen-pad at 1.1) when the tile is its full 439px.
 			   Except up and down: the header sits 2.5rem lower, by the carousel,
-			   and "You Went!" as far from the bottom as that is from the top. */
+			   and "You Went!" 1.75rem lower, where the tab bar was. */
 			.group { inset: 0; pointer-events: none }
 			.group > * { position: absolute }
 			.group.above { transform: translateY(.465rem) scale(.915); transform-origin: 50% 48.66rem }
-			.group.below { transform: translateY(1rem) scale(.8757); transform-origin: 50% 79.4rem }
+			.group.below { transform: translateY(1.75rem) scale(.8757); transform-origin: 50% 79.4rem }
 			/* The tab bar: its icons, and my face as the last of them. */
 			.group.below > svg, .group.below > img { display: none }`,
 	};
