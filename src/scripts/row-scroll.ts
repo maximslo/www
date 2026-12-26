@@ -11,6 +11,7 @@
  */
 
 import { enlargeCard } from "./keepsakes-card";
+import { sharpenItems } from "./keepsakes-sharpen";
 
 // A pause this long between wheel events means a new gesture.
 const GESTURE_GAP_MS = 150;
@@ -153,6 +154,7 @@ if (stage) {
 		// What's left behind the card is the tile's own background: pink, or the
 		// table the phone is on.
 		enlargeCard(page, carousel, [...page.querySelectorAll(frame.dataset.framing === "screen" ? ".group, .carousel" : ".phone")]);
+		sharpenItems(page, carousel);
 
 		let carouselHasIt = false;
 		page.addEventListener(

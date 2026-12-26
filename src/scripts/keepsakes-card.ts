@@ -9,7 +9,8 @@
  */
 
 const LARGE = "/images/keepsakes-card.webp";
-const CARD = '.item:has(img[src*="card.webp"])';
+// Holds the card's own file: what its <img> shows is redrawn (keepsakes-sharpen.ts).
+const CARD = ".item[data-card]";
 
 // The same motion as the other projects' enlarged view (lab-lightbox.ts).
 const DURATION = 680;
@@ -33,6 +34,9 @@ export function enlargeCard(page: Document, carousel: HTMLElement, fades: Elemen
 	const style = page.createElement("style");
 	style.textContent = STYLE;
 	page.head.append(style);
+	for (const image of carousel.querySelectorAll<HTMLImageElement>('.item img[src$="/card.webp"]')) {
+		image.closest<HTMLElement>(".item")!.dataset.card = image.src;
+	}
 	fades.forEach((element) => element.classList.add("fades"));
 
 	const still = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -82,7 +86,7 @@ export function enlargeCard(page: Document, carousel: HTMLElement, fades: Elemen
 		view.setAttribute("aria-label", from.querySelector("img")!.alt);
 		const card = page.createElement("div");
 		const small = page.createElement("img");
-		small.src = from.querySelector("img")!.src;
+		small.src = from.dataset.card!;
 		const large = page.createElement("img");
 		large.src = LARGE;
 		large.decode().then(
