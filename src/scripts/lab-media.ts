@@ -76,6 +76,9 @@ document.querySelectorAll<HTMLElement>(".lab-tile-media").forEach((tile) => {
 		if (probe.complete && probe.naturalWidth > 0) reveal(cover);
 	};
 
+	let playing = false;
+	const play = () => media.play().catch(() => {});
+
 	// Attach the source only once the tile is near the viewport — this is what
 	// keeps the below-the-fold clips off the initial load.
 	const loader = new IntersectionObserver(
@@ -91,6 +94,9 @@ document.querySelectorAll<HTMLElement>(".lab-tile-media").forEach((tile) => {
 				if (src && !media.src) {
 					media.src = src;
 					media.load();
+					// A tile that comes straight into view can be told to play first,
+					// and loading cancels that.
+					if (playing) play();
 				}
 				onReady();
 				self.disconnect();
@@ -106,7 +112,8 @@ document.querySelectorAll<HTMLElement>(".lab-tile-media").forEach((tile) => {
 	const player = new IntersectionObserver(
 		(entries) => {
 			for (const entry of entries) {
-				if (entry.isIntersecting) media.play().catch(() => {});
+				playing = entry.isIntersecting;
+				if (playing) play();
 				else media.pause();
 			}
 		},
