@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Keepsakes</title>
+<style>
+@font-face{font-family:Geist;font-weight:400;src:url(assets/Geist-Regular.woff2) format("woff2")}
+@font-face{font-family:Geist;font-weight:600;src:url(assets/Geist-SemiBold.woff2) format("woff2")}
+/* 1rem = 10pt of a 390 x 844pt iPhone screen, so everything scales with the window */
+html{font-size:min(1.674vh,2.24vw)}
+*{box-sizing:border-box;margin:0}
+body{position:fixed;inset:0;overflow:hidden;background:#5b3319;font-family:Geist,system-ui,sans-serif;color:#000;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;cursor:default}
+img,svg{display:block}
+.bg{position:absolute;left:50%;bottom:-2.6rem;translate:-50% 0;width:max(100vw,107rem);height:max(calc(100vh + 2.6rem),108rem);max-width:none;object-fit:cover;object-position:50% 100%}
+.abs,.phone>*,.screen>*{position:absolute}
+.phone{position:absolute;left:50%;bottom:max(9.5vh,calc(50vh - 43.2rem));width:41rem;height:86.4rem;margin-left:-20.5rem;border-radius:6.5rem;background:#050506;
+  box-shadow:inset 0 0 0 .18rem #3b3b3e,inset 0 0 0 .34rem #121214,inset 0 0 .5rem .3rem #29292c,0 1.2rem 3rem rgba(25,8,0,.45),0 .2rem .6rem rgba(0,0,0,.5)}
+.btn{width:.35rem;background:linear-gradient(90deg,#0c0c0d,#38383b);border-radius:.15rem 0 0 .15rem;left:-.28rem}
+.btn.r{left:auto;right:-.28rem;transform:scaleX(-1)}
+.screen{left:1rem;top:1rem;width:39rem;height:84.4rem;border-radius:5.5rem;overflow:hidden;
+  background:linear-gradient(90deg,#f2a1a1,#f3b0b1 5%,#f6c0c0 10%,#f8d1d0 14.5%,#fbe3e4 20%,#fbe3e4 80%,#f8d1d0 85.5%,#f6c0c0 90%,#f3b0b1 95%,#f2a1a1)}
+.h{font-weight:600;font-size:1.81rem;line-height:1;letter-spacing:-.01em}
+.sub{font-size:1.2rem;line-height:1;letter-spacing:-.012em;color:#5b4342}
+.pill{display:flex;align-items:center;justify-content:center;gap:.8rem;border:.1rem solid rgba(70,35,40,.36);border-radius:9rem;background:linear-gradient(90deg,#fce4e5,#fbc9c9);font-weight:600;font-size:1.373rem}
+.round{width:3.6rem;height:3.6rem}
+.round svg,.chat svg{width:100%;height:100%;overflow:visible}
+.ring{stroke-width:1}
+.round .ring{fill:rgba(252,205,205,.75);stroke:rgba(70,35,40,.36)}
+.chat .ring{fill:#fae6f8;stroke:rgba(90,60,95,.42)}
+.tile{width:11.667rem;height:11.667rem;border-radius:.4rem;object-fit:cover}
+.more{background:url(assets/album-more.webp) center/cover;color:#fff;font-weight:600;font-size:2.4rem;display:grid;place-items:center}
+.add{left:1.6rem;top:39.9rem;width:35.8rem;height:4.8rem;border-radius:.4rem;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;gap:.55rem;font-size:1.6rem;font-weight:600;letter-spacing:-.01em}
+.new{left:11.72rem;top:48.635rem;width:4.13rem;height:2rem;border-radius:9rem;background:#d9bfc0;color:#e3123f;font-weight:600;font-size:1.21rem;line-height:1;display:grid;place-items:center;letter-spacing:-.02em}
+
+/* carousel: the only interactive element */
+.carousel{left:0;top:51.8rem;width:100%;height:15.4rem;overflow:hidden;touch-action:pinch-zoom;cursor:grab;outline:none}
+.carousel.drag{cursor:grabbing}
+.carousel:focus-visible{box-shadow:inset 0 0 0 .2rem rgba(227,18,63,.45)}
+/* sizes below are the full, centred size; the script scales items down towards the edges */
+.item{position:absolute;left:50%;top:50%;will-change:transform;filter:drop-shadow(0 .36rem .6rem rgba(60,10,15,.36))}
+.item>*{width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+
+.bar{left:.8rem;top:68.2rem;width:37.4rem;height:7.2rem;border-radius:3.6rem;background:linear-gradient(90deg,#d1c4e2,#d9cbe6 20%,#e6d7ec 52%,#f0e2f1 79%,#f8e9f5);box-shadow:inset 0 .06rem .05rem rgba(255,255,255,.75)}
+.fade{left:0;top:72.1rem;width:100%;height:12.3rem;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.24) 13%,rgba(255,255,255,.44) 26%,rgba(255,255,255,.72) 39%,rgba(255,255,255,.86) 52%,#fff 71%)}
+.tulip{left:2.03rem;top:69.03rem;width:5.54rem;height:5.54rem;border-radius:50%;border:.47rem solid rgba(226,215,238,.75);background:linear-gradient(100deg,#e1cad3 25%,#e9b7cb);background-clip:padding-box;display:grid;place-items:center}
+.tulip img{height:2.1rem;opacity:.55}
+.chat{left:31.8rem;top:69.4rem;width:4.8rem;height:4.8rem}
+.home{left:12.55rem;top:83.2rem;width:13.9rem;height:.5rem;border-radius:1rem;background:#000}
+</style>
+</head>
+<body>
+<img class="bg" src="assets/background.webp" alt="">
+<div class="phone">
+  <i class="btn" style="top:17rem;height:3.2rem"></i><i class="btn" style="top:23rem;height:6.2rem"></i><i class="btn" style="top:30.6rem;height:6.2rem"></i><i class="btn r" style="top:25rem;height:10rem"></i>
+  <main class="screen">
+    <div style="left:1.6rem;top:1.7rem;display:flex;gap:.4rem;opacity:.3">
+      <img src="assets/guest-1.webp" alt="" style="width:4.8rem;border-radius:50%"><img src="assets/guest-2.webp" alt="" style="width:4.8rem;border-radius:50%"><img src="assets/guest-3.webp" alt="" style="width:4.8rem;border-radius:50%"><img src="assets/guest-4.webp" alt="" style="width:4.8rem;border-radius:50%"><img src="assets/guest-5.webp" alt="" style="width:4.8rem;border-radius:50%">
+    </div>
+    <div style="left:13.5rem;top:1.1rem;width:12rem;height:3.5rem;border-radius:2rem;background:#000"></div>
+    <div style="left:4.6rem;top:1.75rem;font-weight:600;font-size:1.65rem">2:51</div>
+    <svg style="left:28.4rem;top:1.9rem;width:8.2rem" viewBox="0 0 82 14"><g><rect x="0" y="8.5" width="3.2" height="4" rx="1"/><rect x="5" y="6" width="3.2" height="6.5" rx="1"/><rect x="10" y="3" width="3.2" height="9.5" rx="1" opacity=".3"/><rect x="15" y="0" width="3.2" height="12.5" rx="1" opacity=".3"/></g><g fill="none" stroke="#000" stroke-width="2.3"><path d="M27.3 4.6a11 11 0 0 1 15.4 0M30.2 7.7a7 7 0 0 1 9.6 0"/></g><path d="M35 12.6l-2.6-2.7a3.8 3.8 0 0 1 5.2 0z"/><rect x="50" y="0" width="25" height="13" rx="4"/><path d="M76.3 4.6c1.6.5 1.6 3.3 0 3.8z" opacity=".4"/><text x="62.5" y="10" fill="#fff" font-size="10" font-weight="600" text-anchor="middle">80</text></svg>
+    <div class="round" style="left:1.6rem;top:6.1rem"><svg viewBox="0 0 36 36"><circle class="ring" cx="18" cy="18" r="17.5"/><g transform="translate(.7 0)"><path d="M20.6 11 14 18l6.6 7" fill="none" stroke="#000" stroke-width="2"/></g></svg></div>
+    <div class="round" style="left:29.4rem;top:6.1rem"><svg viewBox="0 0 36 36"><circle class="ring" cx="18" cy="18" r="17.5"/><g transform="translate(-.4 .7)"><path d="M19 11.2l7 5.9-7 5.9v-3.5c-3.600 0-6 1-8.200 3.700.4-4.900 3-8.400 8.200-8.800z"/></g></svg></div>
+    <div class="round" style="left:33.8rem;top:6.1rem"><svg viewBox="0 0 36 36"><circle class="ring" cx="18" cy="18" r="17.5"/><g transform="translate(0 0)"><circle cx="13" cy="18" r="1.700"/><circle cx="18" cy="18" r="1.700"/><circle cx="23" cy="18" r="1.700"/></g></svg></div>
+    <div class="h" style="left:1.6rem;top:10.4rem">Photo Album</div>
+    <div class="sub" style="left:1.6rem;top:12.8rem">57 photos</div>
+    <div class="pill" style="left:23.7rem;top:10.29rem;width:13.7rem;height:3.6rem;gap:.7rem"><svg style="width:1.5rem" viewBox="0 0 15 15" fill="none" stroke="#000" stroke-width="1.500" stroke-linecap="round"><path d="M6.200 8.800a3.100 3.100 0 0 0 4.400 0l2.500-2.500a3.100 3.100 0 0 0-4.400-4.400l-1 1M8.800 6.200a3.100 3.100 0 0 0-4.400 0L1.900 8.700a3.100 3.100 0 0 0 4.400 4.400l1-1"/></svg>Share album</div>
+    <img class="tile" style="left:1.6rem;top:15.36rem" src="assets/album-1.webp" alt=""><img class="tile" style="left:13.667rem;top:15.36rem" src="assets/album-2.webp" alt=""><img class="tile" style="left:25.733rem;top:15.36rem" src="assets/album-3.webp" alt="">
+    <img class="tile" style="left:1.6rem;top:27.43rem" src="assets/album-4.webp" alt=""><img class="tile" style="left:13.667rem;top:27.43rem" src="assets/album-5.webp" alt=""><div class="tile more" style="left:25.733rem;top:27.43rem">+52</div>
+    <div class="add"><svg style="width:2rem" viewBox="0 0 60 54"><path fill="#fff" d="M4 6h10l4-6h18l4 6h10a4 4 0 0 1 4 4v14a16 16 0 0 0-22 21H4a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z"/><path fill="none" stroke="#000" stroke-width="6" d="M31 34a10.500 10.500 0 1 1 6-9.500"/><circle cx="46" cy="39" r="13.500" fill="#fff"/><path stroke="#000" stroke-width="4" stroke-linecap="round" d="M39 39h14M46 32v14"/></svg>Add photos</div>
+
+    <div class="h" style="left:1.6rem;top:48.75rem">Keepsakes</div><div class="new">New</div>
+    <div class="sub" style="left:1.6rem;top:51.15rem">Ship or pick-up</div>
+    <div class="pill" style="left:24rem;top:48.66rem;width:13.4rem;height:3.6rem"><svg style="width:2rem;margin-left:.3rem" viewBox="0 0 20 17" fill="none" stroke="#000" stroke-width="1.100"><path d="M2.700 13.200A2 2 0 0 1 .9 11.200V3a2 2 0 0 1 2-2h11.600a2 2 0 0 1 1.900 1.500"/><rect x="4.100" y="3.800" width="15" height="12.300" rx="1.900" stroke-width="1.300"/><circle cx="7.900" cy="7.700" r="1.150" fill="#000" stroke="none"/><path d="M6.200 13.600c1.300-1.700 2.700-2.300 4.300-1.800l2.700-3.200c.5-.5.9-.5 1.300 0l2.700 3v2z" fill="#000" stroke="none"/></svg>Customize</div>
+
+    <section class="carousel" tabindex="0" aria-label="Keepsakes">
+      <div class="item" style="width:4.6rem;height:11.5rem;--r:9deg"><img src="assets/photobooth.webp" alt="Photobooth strip" style="border:.18rem solid #fff;background:#fff"></div>
+      <div class="item" style="width:7.35rem;height:10.3rem;--r:-5.600deg"><svg viewBox="-10 523 452 634" role="img" aria-label="Full of Joy card">
+        <rect x="-10" y="523" width="452" height="634" fill="#e3dfd0"/>
+        <g transform="rotate(1.500 175 735)"><rect x="35" y="640" width="272" height="188" fill="#fff"/><image href="assets/joy-1.webp" x="41" y="646" width="260" height="176" preserveAspectRatio="xMidYMid slice"/></g>
+        <g transform="rotate(2.500 263 912)"><rect x="126" y="820" width="274" height="188" fill="#fff"/><image href="assets/joy-2.webp" x="132" y="826" width="262" height="176" preserveAspectRatio="xMidYMid slice"/></g>
+        <g fill="none" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke="#8fb0de" d="M82 655l2-78 28-3M83 616l22-1"/><path stroke="#1f6b4a" d="M149 578l3 50c2 34 48 34 49 0l-1-51"/><path stroke="#d9493c" d="M259 569l-9 78 35 3"/><path stroke="#c9bf4a" d="M325 577l1 78 34-1"/>
+        <ellipse stroke="#efab96" cx="304" cy="749" rx="22" ry="34"/><path stroke="#b8923a" d="M363 794l5-59 24 1M366 765l20 1"/>
+        <path stroke="#7b2a22" d="M101 978l-2 58c-1 28-34 28-38 3"/><ellipse stroke="#ea94b4" cx="176" cy="1034" rx="28" ry="40"/><path stroke="#8d8a3c" d="M256 990l19 40 23-44M275 1030l-5 45"/><path stroke="#4f78bd" d="M343 989l-10 54"/></g><circle cx="326" cy="1077" r="12" fill="#4f78bd"/>
+        <path fill="#8fb0de" d="M391.7 583.1L395.1 594.3L406.6 596.4L397.0 603.1L398.6 614.7L389.2 607.6L378.7 612.7L382.5 601.6L374.4 593.2L386.1 593.4Z"/><path fill="#ea94ae" d="M30.3 642.1L35.9 652.4L47.6 652.2L39.5 660.6L43.3 671.7L32.8 666.6L23.4 673.7L25.0 662.1L15.4 655.4L26.9 653.3Z"/><path fill="#b8923a" d="M81.7 876.1L85.1 887.3L96.6 889.4L87.0 896.1L88.6 907.7L79.2 900.6L68.7 905.7L72.5 894.6L64.4 886.2L76.1 886.4Z"/><path fill="#d9493c" d="M387.3 862.2L393.7 872.8L406.1 871.9L398.0 881.3L402.6 892.8L391.2 888.0L381.7 896.0L382.8 883.6L372.2 877.1L384.3 874.2Z"/><path fill="#eba58c" d="M229.4 1090.3L231.6 1101.8L242.9 1105.1L232.7 1110.8L233.1 1122.5L224.5 1114.5L213.5 1118.5L218.4 1107.9L211.2 1098.6L222.8 1100.0Z"/></svg></div>
+      <div class="item" style="width:8.2rem;height:10.25rem;--r:15.200deg"><img src="assets/frame-gold.webp" alt="Gold picture frame"></div>
+      <div class="item" data-start style="width:11.9rem;height:7.95rem;--r:-5.400deg"><img src="assets/card.webp" alt="2026, nat’s farewell card"></div>
+      <div class="item" style="width:8.38rem;height:10.25rem;--r:6.700deg"><img src="assets/frame-tortoise.webp" alt="Tortoiseshell picture frame"></div>
+      <div class="item" style="width:7.35rem;height:10.3rem;--r:-4.700deg"><svg viewBox="514 957 446 627" role="img" aria-label="Red wavy border card"><rect x="514" y="957" width="446" height="627" fill="#efe9e0"/><image href="assets/wavy.webp" x="611" y="1062" width="252" height="412" preserveAspectRatio="xMidYMid slice"/><path d="M558.0 992.0 L563.0 992.5 L568.0 994.1 L573.0 996.7 L577.9 1000.0 L582.9 1003.9 L587.9 1008.0 L592.9 1012.1 L597.9 1016.0 L602.9 1019.3 L607.9 1021.9 L612.8 1023.5 L617.8 1024.0 L622.8 1023.5 L627.8 1021.9 L632.8 1019.3 L637.8 1016.0 L642.8 1012.1 L647.8 1008.0 L652.7 1003.9 L657.7 1000.0 L662.7 996.7 L667.7 994.1 L672.7 992.5 L677.7 992.0 L682.7 992.5 L687.6 994.1 L692.6 996.7 L697.6 1000.0 L702.6 1003.9 L707.6 1008.0 L712.6 1012.1 L717.6 1016.0 L722.5 1019.3 L727.5 1021.9 L732.5 1023.5 L737.5 1024.0 L742.5 1023.5 L747.5 1021.9 L752.5 1019.3 L757.4 1016.0 L762.4 1012.1 L767.4 1008.0 L772.4 1003.9 L777.4 1000.0 L782.4 996.7 L787.4 994.1 L792.3 992.5 L797.3 992.0 L802.3 992.5 L807.3 994.1 L812.3 996.7 L817.3 1000.0 L822.3 1003.9 L827.2 1008.0 L832.2 1012.1 L837.2 1016.0 L842.2 1019.3 L847.2 1021.9 L852.2 1023.5 L857.2 1024.0 L862.2 1023.5 L867.1 1021.9 L872.1 1019.3 L877.1 1016.0 L882.1 1012.1 L887.1 1008.0 L892.1 1003.9 L897.1 1000.0 L902.0 996.7 L907.0 994.1 L912.0 992.5 L917.0 992.0A16 16 0 0 1 933.0 1008.0 L932.5 1013.4 L930.9 1018.9 L928.3 1024.3 L925.0 1029.8 L921.1 1035.2 L917.0 1040.6 L912.9 1046.1 L909.0 1051.5 L905.7 1056.9 L903.1 1062.4 L901.5 1067.8 L901.0 1073.2 L901.5 1078.7 L903.1 1084.1 L905.7 1089.6 L909.0 1095.0 L912.9 1100.4 L917.0 1105.9 L921.1 1111.3 L925.0 1116.8 L928.3 1122.2 L930.9 1127.6 L932.5 1133.1 L933.0 1138.5 L932.5 1143.9 L930.9 1149.4 L928.3 1154.8 L925.0 1160.2 L921.1 1165.7 L917.0 1171.1 L912.9 1176.6 L909.0 1182.0 L905.7 1187.4 L903.1 1192.9 L901.5 1198.3 L901.0 1203.8 L901.5 1209.2 L903.1 1214.6 L905.7 1220.1 L909.0 1225.5 L912.9 1230.9 L917.0 1236.4 L921.1 1241.8 L925.0 1247.2 L928.3 1252.7 L930.9 1258.1 L932.5 1263.6 L933.0 1269.0 L932.5 1274.4 L930.9 1279.9 L928.3 1285.3 L925.0 1290.8 L921.1 1296.2 L917.0 1301.6 L912.9 1307.1 L909.0 1312.5 L905.7 1317.9 L903.1 1323.4 L901.5 1328.8 L901.0 1334.2 L901.5 1339.7 L903.1 1345.1 L905.7 1350.6 L909.0 1356.0 L912.9 1361.4 L917.0 1366.9 L921.1 1372.3 L925.0 1377.8 L928.3 1383.2 L930.9 1388.6 L932.5 1394.1 L933.0 1399.5 L932.5 1404.9 L930.9 1410.4 L928.3 1415.8 L925.0 1421.2 L921.1 1426.7 L917.0 1432.1 L912.9 1437.6 L909.0 1443.0 L905.7 1448.4 L903.1 1453.9 L901.5 1459.3 L901.0 1464.8 L901.5 1470.2 L903.1 1475.6 L905.7 1481.1 L909.0 1486.5 L912.9 1491.9 L917.0 1497.4 L921.1 1502.8 L925.0 1508.2 L928.3 1513.7 L930.9 1519.1 L932.5 1524.6 L933.0 1530.0A16 16 0 0 1 917.0 1546.0 L912.0 1545.5 L907.0 1543.9 L902.0 1541.3 L897.1 1538.0 L892.1 1534.1 L887.1 1530.0 L882.1 1525.9 L877.1 1522.0 L872.1 1518.7 L867.1 1516.1 L862.2 1514.5 L857.2 1514.0 L852.2 1514.5 L847.2 1516.1 L842.2 1518.7 L837.2 1522.0 L832.2 1525.9 L827.2 1530.0 L822.3 1534.1 L817.3 1538.0 L812.3 1541.3 L807.3 1543.9 L802.3 1545.5 L797.3 1546.0 L792.3 1545.5 L787.4 1543.9 L782.4 1541.3 L777.4 1538.0 L772.4 1534.1 L767.4 1530.0 L762.4 1525.9 L757.4 1522.0 L752.5 1518.7 L747.5 1516.1 L742.5 1514.5 L737.5 1514.0 L732.5 1514.5 L727.5 1516.1 L722.5 1518.7 L717.6 1522.0 L712.6 1525.9 L707.6 1530.0 L702.6 1534.1 L697.6 1538.0 L692.6 1541.3 L687.6 1543.9 L682.7 1545.5 L677.7 1546.0 L672.7 1545.5 L667.7 1543.9 L662.7 1541.3 L657.7 1538.0 L652.7 1534.1 L647.8 1530.0 L642.8 1525.9 L637.8 1522.0 L632.8 1518.7 L627.8 1516.1 L622.8 1514.5 L617.8 1514.0 L612.8 1514.5 L607.9 1516.1 L602.9 1518.7 L597.9 1522.0 L592.9 1525.9 L587.9 1530.0 L582.9 1534.1 L577.9 1538.0 L573.0 1541.3 L568.0 1543.9 L563.0 1545.5 L558.0 1546.0A16 16 0 0 1 542.0 1530.0 L542.5 1524.6 L544.1 1519.1 L546.7 1513.7 L550.0 1508.2 L553.9 1502.8 L558.0 1497.4 L562.1 1491.9 L566.0 1486.5 L569.3 1481.1 L571.9 1475.6 L573.5 1470.2 L574.0 1464.8 L573.5 1459.3 L571.9 1453.9 L569.3 1448.4 L566.0 1443.0 L562.1 1437.6 L558.0 1432.1 L553.9 1426.7 L550.0 1421.2 L546.7 1415.8 L544.1 1410.4 L542.5 1404.9 L542.0 1399.5 L542.5 1394.1 L544.1 1388.6 L546.7 1383.2 L550.0 1377.8 L553.9 1372.3 L558.0 1366.9 L562.1 1361.4 L566.0 1356.0 L569.3 1350.6 L571.9 1345.1 L573.5 1339.7 L574.0 1334.2 L573.5 1328.8 L571.9 1323.4 L569.3 1317.9 L566.0 1312.5 L562.1 1307.1 L558.0 1301.6 L553.9 1296.2 L550.0 1290.8 L546.7 1285.3 L544.1 1279.9 L542.5 1274.4 L542.0 1269.0 L542.5 1263.6 L544.1 1258.1 L546.7 1252.7 L550.0 1247.2 L553.9 1241.8 L558.0 1236.4 L562.1 1230.9 L566.0 1225.5 L569.3 1220.1 L571.9 1214.6 L573.5 1209.2 L574.0 1203.8 L573.5 1198.3 L571.9 1192.9 L569.3 1187.4 L566.0 1182.0 L562.1 1176.6 L558.0 1171.1 L553.9 1165.7 L550.0 1160.2 L546.7 1154.8 L544.1 1149.4 L542.5 1143.9 L542.0 1138.5 L542.5 1133.1 L544.1 1127.6 L546.7 1122.2 L550.0 1116.8 L553.9 1111.3 L558.0 1105.9 L562.1 1100.4 L566.0 1095.0 L569.3 1089.6 L571.9 1084.1 L573.5 1078.7 L574.0 1073.2 L573.5 1067.8 L571.9 1062.4 L569.3 1056.9 L566.0 1051.5 L562.1 1046.1 L558.0 1040.6 L553.9 1035.2 L550.0 1029.8 L546.7 1024.3 L544.1 1018.9 L542.5 1013.4 L542.0 1008.0A16 16 0 0 1 558.0 992.0Z" fill="none" stroke="#d3202b" stroke-width="27" stroke-linejoin="round"/></svg></div>
+      <div class="item" style="width:12rem;height:8.36rem;--r:4deg"><img src="assets/stamp.webp" alt="Stamp-edged 2026 card"></div>
+    </section>
+
+    <div class="bar"></div><div class="fade"></div>
+    <div class="tulip"><img src="assets/tulip.webp" alt=""></div>
+    <div style="left:8.83rem;top:70.05rem;font-weight:600;font-size:1.6rem;line-height:1.200">You Went!</div>
+    <div style="left:8.83rem;top:72.25rem;font-size:1.4rem;line-height:1.200;color:#655c6a">Event ended</div>
+    <div class="chat"><svg viewBox="0 0 48 48"><circle class="ring" cx="24" cy="24" r="23.5"/><g transform="translate(-.1 1.4)"><path d="M22 15h4a7.500 7.500 0 0 1 7.500 7.500c0 2.300-.8 4.100-2 5.400.2.900.7 1.500 1.500 2-1.700.6-3.400.2-4.700-.6-.7.200-1.500.3-2.300.3h-4a7.300 7.300 0 0 1 0-14.600z"/><g fill="#fae6f8"><circle cx="20" cy="22.300" r="1.250"/><circle cx="24" cy="22.300" r="1.250"/><circle cx="28" cy="22.300" r="1.250"/></g></g></svg></div>
+    <svg style="left:0;top:67.667rem;width:39rem" viewBox="0 0 1170 502"><path d="M112 288a8 8 0 0 1 10 0l23 20a11 11 0 0 1 4 9v23a8 8 0 0 1-8 8h-15v-13a9 9 0 0 0-18 0v13H93a8 8 0 0 1-8-8v-23a11 11 0 0 1 4-9z"/>
+      <g fill="none" stroke="#111" stroke-width="5.500"><path d="M333 285v10M369 285v10" stroke-linecap="round"/><path d="M323 295h56" stroke-width="7"/><rect x="325.500" y="304.500" width="51" height="37" rx="3"/><rect x="557.500" y="287" width="58" height="58" rx="10"/><path d="M586.500 301v30M571.500 316h30" stroke-linecap="round" stroke-width="5"/><circle cx="819" cy="316" r="30"/></g>
+      <path fill="#111" d="M800 292l22-3 9 5-1 8 4 4-9 5-3 7-6 1 4 7-6-1-9-10-5-14z M822 322l9-2 7 6-3 9-8 9-3-10-4-6z M836 291l9 9-5 2z"/></svg>
+    <img src="assets/avatar.webp" alt="" style="left:33.9rem;top:77rem;width:2.4rem;height:2.4rem;border-radius:50%">
+    <div class="home"></div>
+  </main>
+</div>
+<script>
+const c=document.querySelector('.carousel'),COUNT=c.children.length,GAP=2.3;
+let pos=[...c.children].findIndex(e=>'start' in e.dataset);
+// a second copy of the set keeps both edges filled while items wrap around
+[...c.children].forEach(e=>{const k=e.cloneNode(true);k.setAttribute('aria-hidden','true');c.append(k)});
+const items=[...c.children].map(el=>({el,w:parseFloat(el.style.width),r:el.style.getPropertyValue('--r')})),N=items.length;
+const mod=(a,n)=>((a%n)+n)%n;
+const scale=u=>.56+.44/(1+1.4*u*u);          // 1 in the middle, .74 next to it, .63 at the edge
+let pitch=10;                                // rem between the two items around the centre
+function draw(){
+  const f=Math.floor(pos),t=pos-f,row=[];
+  for(let k=f-N/2+1;k<=f+N/2;k++){const it=items[mod(k,N)],s=scale(k-pos);row.push({it,s,w:it.w*s,d:k-pos})}
+  let x=0;row.forEach((o,i)=>{if(i)x+=row[i-1].w/2+GAP+o.w/2;o.x=x});
+  const i=N/2-1;pitch=row[i+1].x-row[i].x;const mid=row[i].x+pitch*t;
+  for(const o of row){const X=o.x-mid,e=o.it.el.style;
+    e.visibility=Math.abs(X)-o.w>21?'hidden':'visible';e.zIndex=100-Math.round(Math.abs(o.d)*10);
+    e.transform=`translate(-50%,-50%) translateX(${X.toFixed(3)}rem) scale(${o.s.toFixed(4)}) rotate(${o.it.r})`}
+}
+const rem=()=>parseFloat(getComputedStyle(document.documentElement).fontSize);
+const move=px=>{pos-=px/(pitch*rem());draw()};
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+let raf=0,goal=pos,drag=null,idle=0;
+function glide(to){
+  cancelAnimationFrame(raf);clearTimeout(idle);goal=to;
+  const a=pos,t0=performance.now(),T=still.matches?1:Math.min(800,380+Math.abs(to-a)*130);
+  const f=t=>{const k=Math.max(0,Math.min(1,(t-t0)/T));pos=a+(to-a)*(1-(1-k)**4);draw();
+    if(k<1)raf=requestAnimationFrame(f);else{raf=0;pos=goal=mod(to,COUNT);draw()}};
+  raf=requestAnimationFrame(f);
+}
+const stop=()=>{cancelAnimationFrame(raf);raf=0;clearTimeout(idle)};
+draw();
+// drag / swipe with momentum
+c.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button)return;stop();drag={x:e.clientX,t:e.timeStamp,v:0};c.setPointerCapture(e.pointerId);c.classList.add('drag')});
+c.addEventListener('pointermove',e=>{if(!drag||!e.isPrimary)return;const dx=e.clientX-drag.x,dt=e.timeStamp-drag.t;move(dx);if(dt>0)drag.v=.6*drag.v+.4*dx/dt;drag.x=e.clientX;drag.t=e.timeStamp});
+const end=e=>{if(!drag||!e.isPrimary)return;const v=e.timeStamp-drag.t>80?0:drag.v;drag=null;c.classList.remove('drag');glide(Math.round(pos-v*190/(pitch*rem())))};
+c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+c.addEventListener('dragstart',e=>e.preventDefault());
+// sideways trackpad scroll follows the fingers; a mouse wheel moves one item at a time
+let last=0;
+c.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();if(drag)return;
+  if(Math.abs(e.deltaX)>=Math.abs(e.deltaY)){stop();move(-e.deltaX);idle=setTimeout(()=>glide(Math.round(pos)),110)}
+  else{const n=performance.now();if(n-last>280&&Math.abs(e.deltaY)>3){last=n;glide((raf?goal:Math.round(pos))+Math.sign(e.deltaY))}}},{passive:false});
+c.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();glide((raf?goal:Math.round(pos))+d)}});
+</script>
+</body>
+</html>

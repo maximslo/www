@@ -38,7 +38,7 @@ const near = (margin: string) => ({ root, rootMargin: margin, scrollMargin: marg
 const reveal = (cover: HTMLElement | null) => cover?.classList.add("is-loaded");
 
 document.querySelectorAll<HTMLElement>(".lab-tile-media").forEach((tile) => {
-	const media = tile.querySelector<HTMLImageElement | HTMLVideoElement>(".lab-tile-media-el");
+	const media = tile.querySelector<HTMLImageElement | HTMLVideoElement | HTMLIFrameElement>(".lab-tile-media-el");
 	const cover = tile.querySelector<HTMLElement>(".lab-tile-cover");
 	if (!media) return;
 
@@ -46,6 +46,14 @@ document.querySelectorAll<HTMLElement>(".lab-tile-media").forEach((tile) => {
 		// `complete` covers the cached case, where the load event already fired
 		// before this script ran.
 		if (media.complete && media.naturalWidth > 0) reveal(cover);
+		else media.addEventListener("load", () => reveal(cover), { once: true });
+		return;
+	}
+
+	if (media instanceof HTMLIFrameElement) {
+		// Starts out as a blank page, which counts as complete too.
+		const page = media.contentDocument;
+		if (page?.readyState === "complete" && page.URL !== "about:blank") reveal(cover);
 		else media.addEventListener("load", () => reveal(cover), { once: true });
 		return;
 	}

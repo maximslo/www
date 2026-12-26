@@ -32,6 +32,8 @@ import labTiles from "../config/lab-tiles.json";
 // `title`/`detail` caption the enlarged view; `href` + `action` add the outbound
 // link under it ("Visit project", "Read case study"). All optional — a tile with
 // none still enlarges, just without a caption.
+// `embed`: a small page of its own (public/keepsakes) shown live in the tile
+// instead of a picture. It's for using, not enlarging, so it isn't a button.
 // `stack`: tiles sharing a name sit one above the other in a single column of
 // the row, at the first one's place.
 type LabTile = {
@@ -39,6 +41,7 @@ type LabTile = {
 	video?: string;
 	poster?: string;
 	image?: string;
+	embed?: string;
 	stack?: string;
 	fit?: string;
 	bg?: string;
@@ -55,7 +58,7 @@ type LabTile = {
 const COLUMNS: LabTile[][] = labTiles.columns;
 const TILES = Array.from({ length: Math.max(...COLUMNS.map((column) => column.length)) }, (_, i) => COLUMNS.map((column) => column[i]))
 	.flat()
-	.filter((tile) => tile?.video || tile?.image);
+	.filter((tile) => tile?.video || tile?.image || tile?.embed);
 const GROUPS = TILES.flatMap((tile, i) => {
 	if (!tile.stack) return [[tile]];
 	const stack = TILES.filter((other) => other.stack === tile.stack);
@@ -84,6 +87,15 @@ const tileStyle = (tile: LabTile) => {
 		GROUPS.map((tiles) => {
 			const items = tiles.map((tile) => {
 				const style = tileStyle(tile);
+
+				if (tile.embed) {
+					return (
+						<div class="lab-tile lab-tile-media squircle" style={style}>
+							<iframe class="lab-tile-media-el" src={tile.embed} title={tile.title} loading="lazy" data-lab-embed />
+							<div class="lab-tile-cover" />
+						</div>
+					);
+				}
 
 				// Everything the enlarged view needs, read off the button by
 				// lab-lightbox.ts rather than kept in a parallel JS copy of the
@@ -273,6 +285,7 @@ const tileStyle = (tile: LabTile) => {
 		   taller than their media — see `fit`/`bg` in lab-tiles.json. */
 		object-fit: var(--lab-tile-fit, cover);
 		display: block;
+		border: 0;
 	}
 
 	/*

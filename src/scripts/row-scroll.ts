@@ -93,6 +93,55 @@ if (stage) {
 		{ passive: false },
 	);
 
+	// A live page in a tile (the Keepsakes mock) gets its own wheel events, which
+	// never reach the stage. Its carousel takes sideways swipes that start on it;
+	// everything else moves the row, as over any other project. That includes up
+	// and down over the carousel: it never ends, so the row would be stuck there.
+	const share = (frame: HTMLIFrameElement) => {
+		const page = frame.contentDocument;
+		const carousel = page?.querySelector<HTMLElement>(".carousel");
+		if (!page || !carousel || frame.dataset.shared === page.URL) return;
+		frame.dataset.shared = page.URL;
+		// The mock keeps every touch that starts on the carousel. In the stack on
+		// phones, up and down has to scroll the projects.
+		carousel.style.touchAction = "pan-y pinch-zoom";
+
+		let carouselHasIt = false;
+		page.addEventListener(
+			"wheel",
+			(event) => {
+				if (event.ctrlKey) return;
+				const vertical = Math.abs(event.deltaY) > Math.abs(event.deltaX);
+				// The page's clock, not the event's: a frame's starts at its own load.
+				const now = performance.now();
+				if (now - lastWheel > GESTURE_GAP_MS) carouselHasIt = !vertical && carousel.contains(event.target as Node);
+				lastWheel = now;
+				// Should the tile slide out from under the cursor mid-gesture: on
+				// phones the stack keeps it, elsewhere the row does.
+				innerHasIt = twoScreens.matches;
+				if (carouselHasIt && !vertical) return;
+
+				// Not for the mock's own handler.
+				event.stopImmediatePropagation();
+				if (carouselHasIt) event.preventDefault();
+				// Sideways scrolls the row by itself. Up and down is done here on
+				// phones too: Safari stopped passing it on to the stack once the
+				// carousel had been swiped.
+				else if (vertical) {
+					event.preventDefault();
+					const delta = event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_LINE ? LINE_PX : 1);
+					if (twoScreens.matches) frame.closest(".lab-row")!.scrollTop += delta;
+					else stage.scrollLeft += delta;
+				}
+			},
+			{ capture: true, passive: false },
+		);
+	};
+	stage.querySelectorAll<HTMLIFrameElement>("[data-lab-embed]").forEach((frame) => {
+		frame.addEventListener("load", () => share(frame));
+		share(frame);
+	});
+
 	// My name sits over the row, not in it, so nothing scrolls natively there:
 	// wheels and swipes either way are passed on.
 	document.querySelector<HTMLElement>("[data-row-wheel]")?.addEventListener(

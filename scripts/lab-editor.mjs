@@ -496,7 +496,7 @@ const files = new Map();   // id -> File (pending upload)
 const blobs = new Map();   // id -> object URL
 
 const ratioOf = (t) => { const [w, h] = t.aspect.split("/").map(Number); return w / h; };
-const hasMedia = (t) => Boolean(t.image || t.video || t._pending);
+const hasMedia = (t) => Boolean(t.image || t.video || t.embed || t._pending);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
 function say(msg, isError) {
@@ -590,7 +590,7 @@ function render() {
         el.appendChild(m);
       } else {
         el.insertAdjacentHTML("beforeend",
-          '<div class="hint">drop image or video<br>' + tile.aspect + "</div>");
+          '<div class="hint">' + (tile.embed ? "live page: " + tile.embed : "drop image or video") + "<br>" + tile.aspect + "</div>");
       }
 
       el.insertAdjacentHTML("beforeend",
@@ -981,6 +981,7 @@ $("#save").onclick = async () => {
           if (t.image) out.image = t.image;
           // Hand-authored in lab-tiles.json, not settable here yet — carried
           // through so a save doesn't quietly drop a tile's matte.
+          if (t.embed && !t.image && !t.video) out.embed = t.embed;
           if (t.stack) out.stack = t.stack;
           if (t.fit) out.fit = t.fit;
           if (t.bg) out.bg = t.bg;
