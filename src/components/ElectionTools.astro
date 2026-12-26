@@ -160,7 +160,7 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 		font-size: calc(26.5 * var(--u));
 		font-weight: 800;
 		letter-spacing: 0.035em;
-		-webkit-text-stroke: calc(0.8 * var(--u)) currentColor;
+		-webkit-text-stroke: calc(0.35 * var(--u)) currentColor;
 		color: #db080f;
 	}
 
@@ -270,6 +270,7 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 		bottom: calc(100% + 6.5 * var(--u));
 		font-size: calc(34.5 * var(--u));
 		font-weight: 600;
+		-webkit-text-stroke: calc(0.6 * var(--u)) currentColor;
 	}
 	.party.dem { left: 0 }
 	.party.rep { right: 0 }
