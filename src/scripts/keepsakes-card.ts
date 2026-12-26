@@ -24,7 +24,7 @@ const STYLE = `
 	.fades { transition: opacity ${CLOSE_DURATION}ms ease }
 	.card-open .fades { opacity: 0; pointer-events: none; transition-duration: 320ms }
 	.card-view { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; cursor: zoom-out; outline: none }
-	.card-view div { position: relative; width: min(72vw, 108vh); aspect-ratio: 3 / 2; box-shadow: 0 1.2vw 4vw rgba(60, 10, 15, .32) }
+	.card-view div { position: relative; width: min(72vw, 108vh); aspect-ratio: 3 / 2 }
 	.card-view img { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-user-drag: none }
 	.card-view img + img { opacity: 0; transition: opacity 200ms }
 	.card-view img + img.is-loaded { opacity: 1 }`;
@@ -42,15 +42,23 @@ export function enlargeCard(page: Document, carousel: HTMLElement, fades: Elemen
 	let closing = false;
 	let byKeyboard = false;
 
-	/** The transform that puts the enlarged card exactly over the one in the carousel. */
-	const inPlace = (card: HTMLElement, from: HTMLElement) => {
+	/**
+	 * The enlarged card exactly over the one in the carousel, wearing the same
+	 * shadow (the mock's drop-shadow on .item). Enlarged it has none, so the
+	 * shadow goes as it grows and is back by the time it lands.
+	 */
+	const inPlace = (card: HTMLElement, from: HTMLElement): Keyframe => {
 		const { a, b } = new DOMMatrix(getComputedStyle(from).transform);
 		// Turned or not, a box's bounds share its centre.
 		const rect = from.getBoundingClientRect();
 		const x = rect.left + rect.width / 2 - root.clientWidth / 2;
 		const y = rect.top + rect.height / 2 - root.clientHeight / 2;
 		const scale = (Math.hypot(a, b) * from.offsetWidth) / card.offsetWidth;
-		return `translate(${x}px, ${y}px) rotate(${Math.atan2(b, a)}rad) scale(${scale})`;
+		const rem = (parseFloat(getComputedStyle(root).fontSize) * card.offsetWidth) / from.offsetWidth;
+		return {
+			transform: `translate(${x}px, ${y}px) rotate(${Math.atan2(b, a)}rad) scale(${scale})`,
+			boxShadow: `0 ${0.36 * rem}px ${1.2 * rem}px rgba(60, 10, 15, 0.36)`,
+		};
 	};
 
 	const open = (from: HTMLElement) => {
@@ -76,7 +84,7 @@ export function enlargeCard(page: Document, carousel: HTMLElement, fades: Elemen
 		view.addEventListener("click", close);
 		view.focus({ preventScroll: true });
 
-		card.animate([{ transform: inPlace(card, from) }, { transform: "none" }], { duration: still.matches ? 0 : DURATION, easing: EASING });
+		card.animate([inPlace(card, from), { transform: "none", boxShadow: "none" }], { duration: still.matches ? 0 : DURATION, easing: EASING });
 		// Not visibility: the mock sets that itself as the carousel moves.
 		from.style.opacity = "0";
 		root.classList.add("card-open");
@@ -87,10 +95,10 @@ export function enlargeCard(page: Document, carousel: HTMLElement, fades: Elemen
 		closing = true;
 		const card = view.firstElementChild as HTMLElement;
 		// From wherever it is, should it still be growing.
-		const now = getComputedStyle(card).transform;
+		const { transform, boxShadow } = getComputedStyle(card);
 		card.getAnimations().forEach((animation) => animation.cancel());
 		root.classList.remove("card-open");
-		const shrink = card.animate([{ transform: now }, { transform: inPlace(card, item) }], {
+		const shrink = card.animate([{ transform, boxShadow }, inPlace(card, item)], {
 			duration: still.matches ? 0 : CLOSE_DURATION,
 			easing: EASING,
 			fill: "forwards",
