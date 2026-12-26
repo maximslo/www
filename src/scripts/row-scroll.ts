@@ -134,6 +134,14 @@ if (stage) {
 		const carousel = page?.querySelector<HTMLElement>(".carousel");
 		if (!page || !carousel || frame.dataset.shared === page.URL) return;
 		frame.dataset.shared = page.URL;
+		// Chrome hands a frame's animations a time that lags its own
+		// performance.now(), by up to a second depending on when it loaded. The
+		// mock measures one against the other, so after a drag the carousel froze
+		// for that long before gliding on.
+		const view = page.defaultView!;
+		const nextFrame = view.requestAnimationFrame.bind(view);
+		view.requestAnimationFrame = (callback) => nextFrame(() => callback(view.performance.now()));
+
 		// The mock keeps every touch that starts on the carousel. In the stack on
 		// phones, up and down has to scroll the projects.
 		const style = page.createElement("style");
