@@ -105,6 +105,8 @@ if (stage) {
 		// above "Keepsakes" to just under the tab bar. The fade to white at the
 		// bottom goes too, or that edge would be lost on the white page.
 		screen: `
+			@font-face { font-family: Geist; font-weight: 700; src: url(/fonts/geist-bold.woff2) format("woff2") }
+			.h { font-weight: 700 }
 			html { font-size: calc(100vw / 39) }
 			body { background: #fbe3e4 }
 			.bg, .btn, .add, .fade, .home { display: none }
@@ -113,10 +115,10 @@ if (stage) {
 			/* All but the carousel, scaled so its outer edges sit 3.125rem in
 			   from the tile's on all four sides: the chat's own 35px inset
 			   (its 32px --screen-pad at 1.1) when the tile is its full 439px.
-			   Except the top: the header sits 1.6rem lower, by the carousel. */
+			   Except the top: the header sits 2.5rem lower, by the carousel. */
 			.group { inset: 0; pointer-events: none }
 			.group > * { position: absolute }
-			.group.above { transform: translateY(-.435rem) scale(.915); transform-origin: 50% 48.66rem }
+			.group.above { transform: translateY(.465rem) scale(.915); transform-origin: 50% 48.66rem }
 			.group.below { transform: scale(.8757); transform-origin: 50% 79.4rem }`,
 	};
 
