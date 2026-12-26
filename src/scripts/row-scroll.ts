@@ -110,11 +110,13 @@ if (stage) {
 			.bg, .btn, .add, .fade, .home { display: none }
 			.phone { left: -1rem; top: -44.5rem; bottom: auto; margin: 0; border-radius: 0; background: none; box-shadow: none }
 			.screen { border-radius: 0 }
-			/* All but the carousel: smaller, so further in from the sides. */
-			.group { inset: 0; transform: scale(.82); pointer-events: none }
+			/* All but the carousel, scaled so its outer edges sit 3.125rem in
+			   from the tile's on all four sides: the chat's own 35px inset
+			   (its 32px --screen-pad at 1.1) when the tile is its full 439px. */
+			.group { inset: 0; pointer-events: none }
 			.group > * { position: absolute }
-			.group.above { transform-origin: 50% 49rem }
-			.group.below { transform-origin: 50% 74rem }`,
+			.group.above { transform: translateY(-2.035rem) scale(.915); transform-origin: 50% 48.66rem }
+			.group.below { transform: scale(.8757); transform-origin: 50% 79.4rem }`,
 	};
 
 	// A live page in a tile (the Keepsakes mock) gets its own wheel events, which
