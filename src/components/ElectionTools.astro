@@ -256,6 +256,8 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 		bottom: calc(-11.5 * var(--u));
 		font-size: calc(69.5 * var(--u));
 		font-weight: 700;
+		/* The page draws type thinner than the picture's. 800 is too much. */
+		-webkit-text-stroke: calc(1.1 * var(--u)) currentColor;
 		font-variant-numeric: tabular-nums;
 	}
 	.count.dem { right: calc(100% + 13 * var(--u)) }
@@ -284,6 +286,8 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 		transform: translateX(-50%);
 		font-size: calc(27 * var(--u));
 		font-weight: 500;
+		-webkit-text-stroke: calc(0.7 * var(--u)) currentColor;
+		color: #000;
 		font-variant-numeric: tabular-nums;
 	}
 
