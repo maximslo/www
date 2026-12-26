@@ -1,23 +1,22 @@
 // Writes every site icon into public/: `node scripts/favicons.mjs`. After
-// changing how they look, raise ICON_VERSION in BaseLayout.astro, or browsers
-// keep showing the old one.
+// changing how they look, raise ICON_VERSION in BaseLayout.astro and the ?v= in
+// site.webmanifest, or browsers keep showing the old ones.
 import { writeFile } from "node:fs/promises";
 import sharp from "sharp";
 
-const BLACK = "#111111";
+const BLACK = "#000000";
 const WHITE = "#fafafa";
 
-// The classic squircle, |x|^4 + |y|^4 = 1. Rounder than the site's tiles (6.4),
-// which look like plain squares at 16px.
-const EXPONENT = 4;
-const STEPS = 128;
+// One curve per corner, each running from the middle of one side to the middle
+// of the next, so no part of a side is straight. HANDLE is how far along the
+// half side its control points reach: 0.82 traces the picture I picked. The
+// site's tiles are boxier, and look like rounded rectangles this small.
+const HANDLE = 0.82;
 const squircle = (size) => {
-	const at = (t) => (size / 2) * (1 + Math.sign(t) * Math.abs(t) ** (2 / EXPONENT));
-	const points = Array.from({ length: STEPS }, (_, i) => {
-		const angle = (2 * Math.PI * i) / STEPS;
-		return `${+at(Math.cos(angle)).toFixed(2)} ${+at(Math.sin(angle)).toFixed(2)}`;
-	});
-	return `M${points.join("L")}Z`;
+	const at = (t) => +((size / 2) * (1 + t)).toFixed(3);
+	const corner = (x1, y1, x2, y2, x, y) => `C${at(x1)} ${at(y1)} ${at(x2)} ${at(y2)} ${at(x)} ${at(y)}`;
+	const h = HANDLE;
+	return `M${at(0)} ${at(-1)}${corner(h, -1, 1, -h, 1, 0)}${corner(1, h, h, 1, 0, 1)}${corner(-h, 1, -1, h, -1, 0)}${corner(-1, -h, -h, -1, 0, -1)}Z`;
 };
 
 const png = (size, svg) => sharp(Buffer.from(svg)).resize(size, size).png({ compressionLevel: 9 }).toBuffer();

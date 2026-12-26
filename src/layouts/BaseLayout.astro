@@ -14,7 +14,7 @@ const { title, description, bare = false } = Astro.props;
 
 // Browsers hold on to icons for weeks: a new address is what makes them look
 // again. site.webmanifest has it too.
-const ICON_VERSION = 2;
+const ICON_VERSION = 3;
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 const ogImageUrl = new URL("/og-image.png", Astro.site);
