@@ -112,10 +112,11 @@ if (stage) {
 			.screen { border-radius: 0 }
 			/* All but the carousel, scaled so its outer edges sit 3.125rem in
 			   from the tile's on all four sides: the chat's own 35px inset
-			   (its 32px --screen-pad at 1.1) when the tile is its full 439px. */
+			   (its 32px --screen-pad at 1.1) when the tile is its full 439px.
+			   Except the top: the header sits 1.6rem lower, by the carousel. */
 			.group { inset: 0; pointer-events: none }
 			.group > * { position: absolute }
-			.group.above { transform: translateY(-2.035rem) scale(.915); transform-origin: 50% 48.66rem }
+			.group.above { transform: translateY(-.435rem) scale(.915); transform-origin: 50% 48.66rem }
 			.group.below { transform: scale(.8757); transform-origin: 50% 79.4rem }`,
 	};
 
