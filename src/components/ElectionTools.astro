@@ -317,21 +317,24 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 
 	.glass .card { background: none }
 
-	/* The switch sits straight on the glass: no groove, no edge. */
-	.glass .tabs { border: 0 }
+	/* A flat, faint white track: no edge, no shading. */
+	.glass .tabs {
+		border: 0;
+		border-radius: calc(38 * var(--u));
+		background: rgb(255 255 255 / 0.22);
+	}
 
 	/* A white bubble. Its two ends move at their own pace, so it stretches on
 	   the way and settles back. */
 	.glass .pill {
-		--slot: calc(100% / 3);
-		inset-block: calc(4 * var(--u));
-		left: calc(var(--at) * var(--slot));
-		right: calc((2 - var(--at)) * var(--slot));
+		--slot: calc((100% - 11 * var(--u)) / 3);
+		inset-block: calc(5.5 * var(--u));
+		left: calc(5.5 * var(--u) + var(--at) * var(--slot));
+		right: calc(5.5 * var(--u) + (2 - var(--at)) * var(--slot));
 		width: auto;
 		transform: none;
-		border-radius: calc(34 * var(--u));
+		border-radius: calc(32.5 * var(--u));
 		background: rgb(255 255 255 / 0.92);
-		box-shadow: 0 calc(3 * var(--u)) calc(12 * var(--u)) rgb(60 45 35 / 0.14);
 		transition: left var(--left), right var(--right);
 		--lead: var(--lead-time) cubic-bezier(0.2, 0.9, 0.3, 1);
 		--trail: var(--trail-time) cubic-bezier(0.5, 0, 0.2, 1);
