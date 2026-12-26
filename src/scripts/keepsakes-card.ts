@@ -5,11 +5,14 @@
  *
  * Only that card: it's the one there's a high-resolution version of. That was
  * rebuilt from a photo of the printed postcard to line up with the mock's own
- * card.webp exactly, so it can fade in over it once it has loaded.
+ * card.webp exactly.
+ *
+ * It's drawn ahead of time, on a canvas that stays in the page unseen. A new
+ * <img> on the click would have to be checked with the server and decoded
+ * first, with nothing to see in the meantime.
  */
 
 const LARGE = "/images/keepsakes-card.webp";
-// Holds the card's own file: what its <img> shows is redrawn (keepsakes-sharpen.ts).
 const CARD = ".item[data-card]";
 
 // The same motion as the other projects' enlarged view (lab-lightbox.ts).
@@ -25,23 +28,60 @@ const STYLE = `
 	.fades { transition: opacity ${CLOSE_DURATION}ms ease }
 	.card-open .fades { opacity: 0; pointer-events: none; transition-duration: 320ms }
 	.card-view { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; cursor: zoom-out; outline: none }
+	.card-view:not(.is-open) { visibility: hidden; pointer-events: none }
 	.card-view div { position: relative; width: min(72vw, 108vh); aspect-ratio: 3 / 2 }
-	.card-view img { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-user-drag: none }
-	.card-view img + img { opacity: 0; transition: opacity 200ms }
-	.card-view img + img.is-loaded { opacity: 1 }`;
+	.card-view canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+	.card-view canvas + canvas { opacity: 0 }
+	.card-view canvas + canvas.is-drawn { opacity: 1 }
+	.card-view.is-open canvas + canvas { transition: opacity 200ms }`;
 
 export function enlargeCard(page: Document, carousel: HTMLElement, fades: Element[]) {
 	const style = page.createElement("style");
 	style.textContent = STYLE;
 	page.head.append(style);
 	for (const image of carousel.querySelectorAll<HTMLImageElement>('.item img[src$="/card.webp"]')) {
-		image.closest<HTMLElement>(".item")!.dataset.card = image.src;
+		image.closest<HTMLElement>(".item")!.dataset.card = "";
 	}
 	fades.forEach((element) => element.classList.add("fades"));
 
 	const still = window.matchMedia("(prefers-reduced-motion: reduce)");
 	const root = page.documentElement;
-	let view: HTMLElement | null = null;
+	const view = page.createElement("div");
+	view.className = "card-view";
+	view.tabIndex = -1;
+	view.setAttribute("role", "dialog");
+	const card = page.createElement("div");
+	// What the carousel shows, for a click before the large one is here.
+	const small = page.createElement("canvas");
+	const large = page.createElement("canvas");
+	card.append(small, large);
+	view.append(card);
+	page.body.append(view);
+
+	/** Drawn at the size it's shown. Drawing waits for the picture's decoding, so it's never blank. */
+	const draw = (canvas: HTMLCanvasElement, picture: HTMLImageElement) => {
+		const width = Math.round(card.offsetWidth * page.defaultView!.devicePixelRatio);
+		canvas.width = width;
+		canvas.height = Math.round((width * 2) / 3);
+		const context = canvas.getContext("2d")!;
+		context.imageSmoothingQuality = "high";
+		context.drawImage(picture, 0, 0, canvas.width, canvas.height);
+	};
+	const file = new Image();
+	const drawLarge = () => {
+		// Not again unless the tile or the screen has changed.
+		if (large.classList.contains("is-drawn") && large.width === Math.round(card.offsetWidth * page.defaultView!.devicePixelRatio)) return;
+		draw(large, file);
+		large.classList.add("is-drawn");
+	};
+	const loadLarge = () => {
+		file.src = LARGE;
+		file.decode().then(drawLarge, () => {});
+	};
+	// The page itself comes first.
+	if (document.readyState === "complete") loadLarge();
+	else window.addEventListener("load", loadLarge, { once: true });
+
 	let item: HTMLElement | null = null;
 	let closing = false;
 	let byKeyboard = false;
@@ -77,26 +117,14 @@ export function enlargeCard(page: Document, carousel: HTMLElement, fades: Elemen
 	const UNCLIPPED = "inset(0px 0px 0px 0px)";
 
 	const open = (from: HTMLElement) => {
-		if (view) return;
+		if (item) return;
+		const shown = from.querySelector("img")!;
+		if (large.classList.contains("is-drawn")) drawLarge();
+		else if (shown.complete) draw(small, shown);
+		else return;
 		item = from;
-		view = page.createElement("div");
-		view.className = "card-view";
-		view.tabIndex = -1;
-		view.setAttribute("role", "dialog");
-		view.setAttribute("aria-label", from.querySelector("img")!.alt);
-		const card = page.createElement("div");
-		const small = page.createElement("img");
-		small.src = from.dataset.card!;
-		const large = page.createElement("img");
-		large.src = LARGE;
-		large.decode().then(
-			() => large.classList.add("is-loaded"),
-			() => large.remove(),
-		);
-		card.append(small, large);
-		view.append(card);
-		page.body.append(view);
-		view.addEventListener("click", close);
+		view.setAttribute("aria-label", shown.alt);
+		view.classList.add("is-open");
 		view.focus({ preventScroll: true });
 
 		const timing = { duration: still.matches ? 0 : DURATION, easing: EASING };
@@ -108,9 +136,8 @@ export function enlargeCard(page: Document, carousel: HTMLElement, fades: Elemen
 	};
 
 	const close = () => {
-		if (!view || !item || closing) return;
+		if (!item || closing) return;
 		closing = true;
-		const card = view.firstElementChild as HTMLElement;
 		// From wherever it is, should it still be growing.
 		const { transform, boxShadow } = getComputedStyle(card);
 		const { clipPath } = getComputedStyle(view);
@@ -119,21 +146,26 @@ export function enlargeCard(page: Document, carousel: HTMLElement, fades: Elemen
 		const timing: KeyframeAnimationOptions = { duration: still.matches ? 0 : CLOSE_DURATION, easing: EASING, fill: "forwards" };
 		// Quicker than the card, so it slips in behind the phone's edge instead of
 		// sliding over it on the last stretch.
-		view.animate([{ clipPath: clipPath === "none" ? UNCLIPPED : clipPath }, clipped()], { ...timing, duration: Number(timing.duration) / 2 });
+		const clip = view.animate([{ clipPath: clipPath === "none" ? UNCLIPPED : clipPath }, clipped()], { ...timing, duration: Number(timing.duration) / 2 });
 		const shrink = card.animate([{ transform, boxShadow }, inPlace(card, item)], timing);
 		shrink.finished.finally(() => {
 			item!.style.opacity = "";
-			view!.remove();
-			view = item = null;
+			view.classList.remove("is-open");
+			shrink.cancel();
+			clip.cancel();
+			item = null;
 			closing = false;
 			if (byKeyboard) carousel.focus({ preventScroll: true });
 		});
 	};
 
+	view.addEventListener("click", close);
+
 	// Presses rather than clicks: the mock captures the pointer to follow a
 	// swipe, so a click only ever lands on the carousel as a whole.
 	let press: { id: number; x: number; y: number; card: HTMLElement } | null = null;
-	carousel.addEventListener("pointerenter", () => (new Image().src = LARGE), { once: true });
+	// Another go, should it have failed to load.
+	carousel.addEventListener("pointerenter", () => file.src && file.complete && !file.naturalWidth && loadLarge());
 	carousel.addEventListener("pointerdown", (event) => {
 		const card = (event.target as Element).closest<HTMLElement>(CARD);
 		press = card && event.isPrimary && !event.button ? { id: event.pointerId, x: event.clientX, y: event.clientY, card } : null;
@@ -152,7 +184,7 @@ export function enlargeCard(page: Document, carousel: HTMLElement, fades: Elemen
 	});
 
 	page.addEventListener("keydown", (event) => {
-		if (view) {
+		if (item) {
 			if (["Escape", "Enter", " "].includes(event.key)) {
 				event.preventDefault();
 				close();
