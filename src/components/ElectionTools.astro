@@ -122,10 +122,13 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 </script>
 
 <style>
-	@font-face { font-family: Franklin; font-weight: 300; font-display: swap; src: url(/fonts/franklin/franklin-normal-300.woff2) format("woff2") }
+	/* The tabs are in Geist, as in the picture, from the files the Keepsakes mock loads anyway. */
+	@font-face { font-family: "Tools Geist"; font-weight: 400; font-display: swap; src: url(/keepsakes/assets/Geist-Regular.woff2) format("woff2") }
+	@font-face { font-family: "Tools Geist"; font-weight: 600; font-display: swap; src: url(/keepsakes/assets/Geist-SemiBold.woff2) format("woff2") }
 	@font-face { font-family: Franklin; font-weight: 500; font-display: swap; src: url(/fonts/franklin/franklin-normal-500.woff2) format("woff2") }
 	@font-face { font-family: Franklin; font-weight: 600; font-display: swap; src: url(/fonts/franklin/franklin-normal-600.woff2) format("woff2") }
 	@font-face { font-family: Franklin; font-weight: 700; font-display: swap; src: url(/fonts/franklin/franklin-normal-700.woff2) format("woff2") }
+	@font-face { font-family: Franklin; font-weight: 800; font-display: swap; src: url(/fonts/franklin/franklin-normal-800.woff2) format("woff2") }
 
 	.tools {
 		/* The script counts to the same time and curve. */
@@ -153,10 +156,10 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 	.live {
 		position: absolute;
 		left: calc(50 * var(--u));
-		top: calc(38 * var(--u));
+		top: calc(36.5 * var(--u));
 		font-size: calc(26.5 * var(--u));
-		font-weight: 700;
-		letter-spacing: 0.1em;
+		font-weight: 800;
+		letter-spacing: 0.07em;
 		color: #db080f;
 	}
 
@@ -198,10 +201,9 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 		padding: 0;
 		border: 0;
 		background: none;
-		font: inherit;
-		font-size: calc(30.5 * var(--u));
-		font-weight: 300;
-		color: #808080;
+		font: 400 calc(29.3 * var(--u)) / 1 "Tools Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
+		letter-spacing: -0.042em;
+		color: #8e8e8e;
 		cursor: pointer;
 		transition: color 150ms;
 		touch-action: manipulation;
@@ -214,6 +216,7 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 
 	button[aria-selected="true"] {
 		font-weight: 600;
+		letter-spacing: -0.018em;
 		color: #000;
 	}
 
