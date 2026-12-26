@@ -92,7 +92,7 @@ const tileStyle = (tile: LabTile) => {
 
 				if (tile.embed) {
 					return (
-						<div class="lab-tile lab-tile-media squircle" style={style}>
+						<div class:list={["lab-tile lab-tile-media squircle", tile.framing === "tall" && "is-narrow"]} style={style}>
 							<iframe class="lab-tile-media-el" src={tile.embed} title={tile.title} loading="lazy" data-lab-embed data-framing={tile.framing} />
 							<div class="lab-tile-cover" />
 						</div>
@@ -196,6 +196,15 @@ const tileStyle = (tile: LabTile) => {
 		aspect-ratio: var(--lab-tile-aspect, 4 / 5);
 		background: linear-gradient(145deg, #fff, #f1f1f1);
 		box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+	}
+
+	/* Too narrow for the full-width corners. Their height comes down with their
+	   width, or the sides bow. */
+	@media (width > 768px) {
+		.lab-tile.is-narrow {
+			--corner-max-w: 158px;
+			--corner-max-h: 138px;
+		}
 	}
 
 	/* Together as tall as everything else in the row, so each is that much
