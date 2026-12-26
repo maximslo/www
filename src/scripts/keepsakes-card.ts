@@ -1,6 +1,6 @@
 /**
  * Click the yellow and red card in the Keepsakes mock's carousel and it lifts
- * out and grows to fill the tile while everything else in there fades. Click
+ * out and grows in the middle of the tile while everything else in there fades. Click
  * again, or Esc, and it goes back to its place.
  *
  * Only that card: it's the one there's a high-resolution version of. That was
@@ -18,13 +18,13 @@ const EASING = "cubic-bezier(0.16, 1, 0.3, 1)";
 // A press that travels further than this is a swipe.
 const TAP_PX = 6;
 
-// 84% leaves the chat's 35px on each side of a full-size square tile.
+// 72% of a square tile, with room to breathe around it.
 const STYLE = `
 	.carousel:not(.drag) ${CARD} { cursor: zoom-in }
 	.fades { transition: opacity ${CLOSE_DURATION}ms ease }
 	.card-open .fades { opacity: 0; pointer-events: none; transition-duration: 320ms }
 	.card-view { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; cursor: zoom-out; outline: none }
-	.card-view div { position: relative; width: min(84vw, 126vh); aspect-ratio: 3 / 2; box-shadow: 0 1.2vw 4vw rgba(60, 10, 15, .32) }
+	.card-view div { position: relative; width: min(72vw, 108vh); aspect-ratio: 3 / 2; box-shadow: 0 1.2vw 4vw rgba(60, 10, 15, .32) }
 	.card-view img { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-user-drag: none }
 	.card-view img + img { opacity: 0; transition: opacity 200ms }
 	.card-view img + img.is-loaded { opacity: 1 }`;
