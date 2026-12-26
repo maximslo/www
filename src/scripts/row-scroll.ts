@@ -107,7 +107,7 @@ if (stage) {
 		screen: `
 			html { font-size: calc(100vw / 39) }
 			body { background: #fbe3e4 }
-			.bg, .btn, .album, .fade, .home { display: none }
+			.bg, .btn, .add, .fade, .home { display: none }
 			.phone { left: -1rem; top: -44.5rem; bottom: auto; margin: 0; border-radius: 0; background: none; box-shadow: none }
 			.screen { border-radius: 0 }
 			/* All but the carousel, scaled so its outer edges sit 3.125rem in
@@ -118,20 +118,15 @@ if (stage) {
 			.group > * { position: absolute }
 			.group.above { transform: translateY(-.435rem) scale(.915); transform-origin: 50% 48.66rem }
 			.group.below { transform: scale(.8757); transform-origin: 50% 79.4rem }`,
-		// The same in a narrower, 18:25 tile, with the photo album above,
-		// running off the top. The chat's 35px is 4.33rem at this width.
+		// Narrower (292:369), with everything at the mock's own size and margins,
+		// cut off partway up the photo album. Down to 81rem, where the squircle's
+		// corners still clear the outer tab icons.
 		tall: `
 			html { font-size: calc(100vw / 39) }
 			body { background: #fbe3e4 }
 			.bg, .btn, .fade, .home { display: none }
-			.phone { left: -1rem; top: -29.33rem; bottom: auto; margin: 0; border-radius: 0; background: none; box-shadow: none }
-			.screen { border-radius: 0 }
-			.group { inset: 0; pointer-events: none }
-			.group > * { position: absolute }
-			.group.album { transform: translateY(2.3rem) scale(.8475); transform-origin: 50% 44.7rem }
-			.group.above { transform: translateY(1.69rem) scale(.8475); transform-origin: 50% 48.66rem }
-			.carousel { transform: translateY(1.7rem) }
-			.group.below { transform: translateY(-1.23rem) scale(.811); transform-origin: 50% 79.4rem }`,
+			.phone { left: -1rem; top: -32.7rem; bottom: auto; margin: 0; border-radius: 0; background: none; box-shadow: none }
+			.screen { border-radius: 0 }`,
 	};
 
 	// A live page in a tile (the Keepsakes mock) gets its own wheel events, which
@@ -148,17 +143,16 @@ if (stage) {
 		const style = page.createElement("style");
 		style.textContent = `.carousel { touch-action: pan-y pinch-zoom !important } ${FRAMING[frame.dataset.framing ?? ""] ?? FRAMING.phone}`;
 		page.head.append(style);
-		if (frame.dataset.framing !== "phone") {
+		if (frame.dataset.framing === "screen") {
 			const parts = [...carousel.parentElement!.children];
 			const split = parts.indexOf(carousel);
-			const album = parts.findIndex((element) => element.classList.contains("add")) + 1;
 			const group = (name: string, elements: Element[]) => {
 				const box = page.createElement("div");
 				box.className = `group ${name}`;
 				box.append(...elements);
 				return box;
 			};
-			carousel.before(group("album", parts.slice(0, album)), group("above", parts.slice(album, split)));
+			carousel.before(group("above", parts.slice(0, split)));
 			carousel.after(group("below", parts.slice(split + 1)));
 		}
 
