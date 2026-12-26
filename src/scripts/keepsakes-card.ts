@@ -61,6 +61,17 @@ export function enlargeCard(page: Document, carousel: HTMLElement, fades: Elemen
 		};
 	};
 
+	/**
+	 * The carousel's own sides (the phone's screen, where there is a phone). A
+	 * card half out of view is cut off there, so it has to be on the way out
+	 * and back too: it's drawn over the phone, not in it.
+	 */
+	const clipped = (): Keyframe => {
+		const { left, right } = carousel.getBoundingClientRect();
+		return { clipPath: `inset(0px ${root.clientWidth - right}px 0px ${left}px)` };
+	};
+	const UNCLIPPED = "inset(0px 0px 0px 0px)";
+
 	const open = (from: HTMLElement) => {
 		if (view) return;
 		item = from;
@@ -84,7 +95,9 @@ export function enlargeCard(page: Document, carousel: HTMLElement, fades: Elemen
 		view.addEventListener("click", close);
 		view.focus({ preventScroll: true });
 
-		card.animate([inPlace(card, from), { transform: "none", boxShadow: "none" }], { duration: still.matches ? 0 : DURATION, easing: EASING });
+		const timing = { duration: still.matches ? 0 : DURATION, easing: EASING };
+		card.animate([inPlace(card, from), { transform: "none", boxShadow: "none" }], timing);
+		view.animate([clipped(), { clipPath: UNCLIPPED }], timing);
 		// Not visibility: the mock sets that itself as the carousel moves.
 		from.style.opacity = "0";
 		root.classList.add("card-open");
@@ -96,13 +109,12 @@ export function enlargeCard(page: Document, carousel: HTMLElement, fades: Elemen
 		const card = view.firstElementChild as HTMLElement;
 		// From wherever it is, should it still be growing.
 		const { transform, boxShadow } = getComputedStyle(card);
-		card.getAnimations().forEach((animation) => animation.cancel());
+		const { clipPath } = getComputedStyle(view);
+		for (const element of [view, card]) element.getAnimations().forEach((animation) => animation.cancel());
 		root.classList.remove("card-open");
-		const shrink = card.animate([{ transform, boxShadow }, inPlace(card, item)], {
-			duration: still.matches ? 0 : CLOSE_DURATION,
-			easing: EASING,
-			fill: "forwards",
-		});
+		const timing: KeyframeAnimationOptions = { duration: still.matches ? 0 : CLOSE_DURATION, easing: EASING, fill: "forwards" };
+		view.animate([{ clipPath: clipPath === "none" ? UNCLIPPED : clipPath }, clipped()], timing);
+		const shrink = card.animate([{ transform, boxShadow }, inPlace(card, item)], timing);
 		shrink.finished.finally(() => {
 			item!.style.opacity = "";
 			view!.remove();
