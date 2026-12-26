@@ -34,6 +34,7 @@ import labTiles from "../config/lab-tiles.json";
 // none still enlarges, just without a caption.
 // `embed`: a small page of its own (public/keepsakes) shown live in the tile
 // instead of a picture. It's for using, not enlarging, so it isn't a button.
+// `framing` is how it's cropped (row-scroll.ts).
 // `stack`: tiles sharing a name sit one above the other in a single column of
 // the row, at the first one's place.
 type LabTile = {
@@ -42,6 +43,7 @@ type LabTile = {
 	poster?: string;
 	image?: string;
 	embed?: string;
+	framing?: string;
 	stack?: string;
 	fit?: string;
 	bg?: string;
@@ -91,7 +93,7 @@ const tileStyle = (tile: LabTile) => {
 				if (tile.embed) {
 					return (
 						<div class="lab-tile lab-tile-media squircle" style={style}>
-							<iframe class="lab-tile-media-el" src={tile.embed} title={tile.title} loading="lazy" data-lab-embed />
+							<iframe class="lab-tile-media-el" src={tile.embed} title={tile.title} loading="lazy" data-lab-embed data-framing={tile.framing} />
 							<div class="lab-tile-cover" />
 						</div>
 					);

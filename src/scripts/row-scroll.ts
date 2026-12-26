@@ -93,6 +93,25 @@ if (stage) {
 		{ passive: false },
 	);
 
+	// How the Keepsakes mock sits in its tile (`framing` in lab-tiles.json).
+	// Everything in it is sized in rem.
+	const FRAMING: Record<string, string> = {
+		// Zoomed out a little from the mock's own framing (1.674vh, 9.5vh), for
+		// more room around the phone.
+		phone: `
+			html { font-size: min(1.42vh, 1.9vw) }
+			.phone { bottom: 13vh }`,
+		// No phone: its 39rem wide screen is the tile, edge to edge, from just
+		// above "Keepsakes" to just under the tab bar. The fade to white at the
+		// bottom goes too, or that edge would be lost on the white page.
+		screen: `
+			html { font-size: calc(100vw / 39) }
+			body { background: #fbe3e4 }
+			.bg, .btn, .add, .fade, .home { display: none }
+			.phone { left: -1rem; top: -44.5rem; bottom: auto; margin: 0; border-radius: 0; background: none; box-shadow: none }
+			.screen { border-radius: 0 }`,
+	};
+
 	// A live page in a tile (the Keepsakes mock) gets its own wheel events, which
 	// never reach the stage. Its carousel takes sideways swipes that start on it;
 	// everything else moves the row, as over any other project. That includes up
@@ -104,11 +123,9 @@ if (stage) {
 		frame.dataset.shared = page.URL;
 		// The mock keeps every touch that starts on the carousel. In the stack on
 		// phones, up and down has to scroll the projects.
-		carousel.style.touchAction = "pan-y pinch-zoom";
-		// Zoomed out a little from the mock's own framing (1.674vh, 9.5vh), for
-		// more room around the phone. Everything in it is sized in rem.
-		page.documentElement.style.fontSize = "min(1.42vh, 1.9vw)";
-		page.querySelector<HTMLElement>(".phone")!.style.bottom = "13vh";
+		const style = page.createElement("style");
+		style.textContent = `.carousel { touch-action: pan-y pinch-zoom !important } ${FRAMING[frame.dataset.framing ?? ""] ?? FRAMING.phone}`;
+		page.head.append(style);
 
 		let carouselHasIt = false;
 		page.addEventListener(
