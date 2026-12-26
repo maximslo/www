@@ -118,15 +118,6 @@ if (stage) {
 			.group > * { position: absolute }
 			.group.above { transform: translateY(-.435rem) scale(.915); transform-origin: 50% 48.66rem }
 			.group.below { transform: scale(.8757); transform-origin: 50% 79.4rem }`,
-		// Narrower (292:369), with everything at the mock's own size and margins,
-		// cut off partway up the photo album. Down to 81rem, where the squircle's
-		// corners still clear the outer tab icons.
-		tall: `
-			html { font-size: calc(100vw / 39) }
-			body { background: #fbe3e4 }
-			.bg, .btn, .fade, .home { display: none }
-			.phone { left: -1rem; top: -32.7rem; bottom: auto; margin: 0; border-radius: 0; background: none; box-shadow: none }
-			.screen { border-radius: 0 }`,
 	};
 
 	// A live page in a tile (the Keepsakes mock) gets its own wheel events, which
