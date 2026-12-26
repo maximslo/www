@@ -109,7 +109,12 @@ if (stage) {
 			body { background: #fbe3e4 }
 			.bg, .btn, .add, .fade, .home { display: none }
 			.phone { left: -1rem; top: -44.5rem; bottom: auto; margin: 0; border-radius: 0; background: none; box-shadow: none }
-			.screen { border-radius: 0 }`,
+			.screen { border-radius: 0 }
+			/* All but the carousel: smaller, so further in from the sides. */
+			.group { inset: 0; transform: scale(.82); pointer-events: none }
+			.group > * { position: absolute }
+			.group.above { transform-origin: 50% 49rem }
+			.group.below { transform-origin: 50% 74rem }`,
 	};
 
 	// A live page in a tile (the Keepsakes mock) gets its own wheel events, which
@@ -126,6 +131,18 @@ if (stage) {
 		const style = page.createElement("style");
 		style.textContent = `.carousel { touch-action: pan-y pinch-zoom !important } ${FRAMING[frame.dataset.framing ?? ""] ?? FRAMING.phone}`;
 		page.head.append(style);
+		if (frame.dataset.framing === "screen") {
+			const parts = [...carousel.parentElement!.children];
+			const split = parts.indexOf(carousel);
+			const group = (name: string, elements: Element[]) => {
+				const box = page.createElement("div");
+				box.className = `group ${name}`;
+				box.append(...elements);
+				return box;
+			};
+			carousel.before(group("above", parts.slice(0, split)));
+			carousel.after(group("below", parts.slice(split + 1)));
+		}
 
 		let carouselHasIt = false;
 		page.addEventListener(
