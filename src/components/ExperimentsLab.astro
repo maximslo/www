@@ -79,7 +79,8 @@ const tileStyle = (tile: LabTile) => {
 	// Inline rather than a custom property with a fallback: it has to beat
 	// .lab-tile's placeholder gradient, which would otherwise show through the
 	// matte on a `contain` tile.
-	if (tile.bg) parts.push(`background: ${tile.bg}`, `--lab-tile-bg: ${tile.bg}`);
+	// No hairline either: a tile the page's own white should have no edge at all.
+	if (tile.bg) parts.push(`background: ${tile.bg}`, `--lab-tile-bg: ${tile.bg}`, "box-shadow: none");
 	return parts.join("; ");
 };
 ---
