@@ -10,6 +10,8 @@
  * sliding under the cursor mid-swipe doesn't stop the row.
  */
 
+import { enlargeCard } from "./keepsakes-card";
+
 // A pause this long between wheel events means a new gesture.
 const GESTURE_GAP_MS = 150;
 const LINE_PX = 16;
@@ -148,6 +150,9 @@ if (stage) {
 			carousel.before(group("above", parts.slice(0, split)));
 			carousel.after(group("below", parts.slice(split + 1)));
 		}
+		// What's left behind the card is the tile's own background: pink, or the
+		// table the phone is on.
+		enlargeCard(page, carousel, [...page.querySelectorAll(frame.dataset.framing === "screen" ? ".group, .carousel" : ".phone")]);
 
 		let carouselHasIt = false;
 		page.addEventListener(
