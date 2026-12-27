@@ -33,7 +33,7 @@ const EASING = "cubic-bezier(0.16, 1, 0.3, 1)";
 const TAP_PX = 6;
 
 // 72% of a square tile across, or 66% down. The middle of the tile, unless
-// that's too low for what goes under it, from 81% down: then as much higher.
+// that's too low for what goes under it, from 80% down: then as much higher.
 const STYLE = `
 	.carousel:not(.drag) ${CARD} { cursor: zoom-in }
 	.fades { transition: opacity ${CLOSE_DURATION}ms ease }
@@ -43,9 +43,11 @@ const STYLE = `
 	.card-view button { position: absolute; margin: 0; padding: 0; border: 0; color: #000; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
 	.card-view button::after { content: ""; position: absolute; inset: -5px }
 	.card-view button:focus-visible { outline: 2px solid #000; outline-offset: 3px }
-	.card-view .back { left: 9.4vw; top: 9.2vh; width: 8vw; height: 10vh; display: grid; place-items: center; background: none; border-radius: 2vw }
-	.card-view .back svg { width: 3vw; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
-	.card-view .buy { left: 24vw; top: 81vh; width: 52vw; height: 10vh; display: flex; align-items: center; justify-content: center; border-radius: 99px; background: #fff; font: 500 5vw/1 -apple-system, "SF Pro Display", "SF Pro", Geist, system-ui, sans-serif; letter-spacing: -.01em; white-space: pre }
+	.card-view .back { left: 9.3vw; top: 9.97vh; width: 8.2vw; height: 8.2vw; border-radius: 50%; background: rgb(255 255 255 / .5); box-shadow: inset 0 0 0 max(1px, .25vw) rgb(0 0 0 / .28) }
+	.card-view .back::after { inset: -8px; border-radius: 50% }
+	.card-view .back:active { background: rgb(255 255 255 / .8) }
+	.card-view .back svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round }
+	.card-view .buy { left: 22.5vw; top: 80.4vh; width: 55vw; height: 10.6vh; display: flex; align-items: center; justify-content: center; border-radius: 99px; background: #fff; font: 500 5.3vw/1 -apple-system, "SF Pro Display", "SF Pro", Geist, system-ui, sans-serif; letter-spacing: -.01em; white-space: pre }
 	.card-view .buy svg { width: .86em; height: 1.05em; margin: -.14em .06em 0 0; fill: currentColor }
 	.card-view .buy:active { background: #f1eeee }
 	.card-view canvas { position: absolute; inset: 0; width: 100%; height: 100% }
@@ -53,7 +55,7 @@ const STYLE = `
 	@keyframes card-sharpens { from { opacity: 0 } }`;
 
 const BUTTONS = `
-	<button type="button" class="back" aria-label="Back"><svg viewBox="0 0 13 20" aria-hidden="true"><path d="M12 1 1 10l11 9"/></svg></button>
+	<button type="button" class="back" aria-label="Back"><svg viewBox="0 0 107 107" aria-hidden="true"><path d="M61 34 41 53.5 61 73"/></svg></button>
 	<button type="button" class="buy" aria-label="Buy with Apple Pay">Buy with <svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Pay</button>`;
 
 type Picture = { file: HTMLImageElement; loaded: boolean; load: () => Promise<void> };
