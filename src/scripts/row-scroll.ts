@@ -125,6 +125,8 @@ if (stage) {
 			.group > * { position: absolute }
 			.group.above { transform: translateY(.465rem) scale(.915); transform-origin: 50% 48.66rem }
 			.group.below { transform: translateY(1.75rem) scale(.8757); transform-origin: 50% 79.4rem }
+			/* 2.42rem lower: midway between "Ship or pick-up" and "You Went!". */
+			.carousel { top: 54.22rem }
 			/* The tab bar: its icons, and my face as the last of them. */
 			.group.below > svg, .group.below > img { display: none }`,
 	};
