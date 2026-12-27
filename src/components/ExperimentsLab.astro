@@ -21,7 +21,7 @@
 // column the moment any ratio changed.
 import "../styles/lab-light.css";
 import labTiles from "../config/lab-tiles.json";
-import ElectionTools from "./ElectionTools.astro";
+import ElectionVersions from "./ElectionVersions.astro";
 
 // `fit` and `bg` are for the one case where a tile deliberately isn't its
 // asset's shape: given a taller box than the media, `fit: "contain"` shows the
@@ -39,7 +39,7 @@ import ElectionTools from "./ElectionTools.astro";
 // `embed`: a small page of its own (public/keepsakes) shown live in the tile
 // instead of a picture. It's for using, not enlarging, so it isn't a button.
 // `framing` is how it's cropped (row-scroll.ts).
-// `widget`: like an embed, but one of our own components ("election-tools", with "-glass" for the liquid glass one or "-flowers" for the white one over the same picture).
+// `widget`: like an embed, but one of our own components ("election-tools").
 // `stack`: tiles sharing a name sit one above the other in a single column of
 // the row, at the first one's place.
 type LabTile = {
@@ -106,10 +106,10 @@ const tileStyle = (tile: LabTile) => {
 					);
 				}
 
-				if (tile.widget?.startsWith("election-tools")) {
+				if (tile.widget === "election-tools") {
 					return (
 						<div class="lab-tile lab-tile-media squircle" style={style} role="group" aria-label={tile.title}>
-							<ElectionTools glass={tile.widget === "election-tools-glass"} white flowers={tile.widget === "election-tools-flowers"} />
+							<ElectionVersions />
 						</div>
 					);
 				}

@@ -232,7 +232,8 @@ export function glassSwitch({ list, tabs, tile, scene, host, inset, outset, firs
 			at.x = at.to = middle(selected);
 			paint();
 		}
-		canvas.style.visibility = glass ? "visible" : "hidden";
+		// Not "visible": the whole box may be hidden (ElectionVersions.astro).
+		canvas.style.visibility = glass ? "inherit" : "hidden";
 		if (!glass) list.style.setProperty("--lift", "0");
 		// Settle there before the styles' own transitions come back.
 		void list.offsetWidth;
@@ -277,7 +278,7 @@ export function glassSwitch({ list, tabs, tile, scene, host, inset, outset, firs
 			list.dataset.lifted = "";
 			last = performance.now();
 			paint();
-			canvas.style.visibility = "visible";
+			canvas.style.visibility = "inherit";
 			moving = requestAnimationFrame(step);
 		}
 		return true;

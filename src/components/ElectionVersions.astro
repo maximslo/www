@@ -1,0 +1,79 @@
+---
+/**
+ * The two election boxes, the glass one and the white one, in one tile: the
+ * little [1/2] flips between them. The same chamber stays picked in both.
+ */
+import ElectionTools from "./ElectionTools.astro";
+---
+
+<div class="versions" data-versions>
+	<div class="version"><ElectionTools glass white /></div>
+	<div class="version"><ElectionTools flowers /></div>
+	<button type="button" aria-label="Version 1 of 2, show the other">[1/2]</button>
+</div>
+
+<script>
+	document.querySelectorAll<HTMLElement>("[data-versions]").forEach((versions) => {
+		const boxes = [...versions.querySelectorAll<HTMLElement>(".version")];
+		const flip = versions.querySelector<HTMLButtonElement>(":scope > button")!;
+		flip.addEventListener("click", () => {
+			const second = versions.toggleAttribute("data-second");
+			flip.textContent = second ? "[2/2]" : "[1/2]";
+			flip.setAttribute("aria-label", `Version ${second ? 2 : 1} of 2, show the other`);
+		});
+		// What's picked in one is picked in the other.
+		const tabs = boxes.map((box) => [...box.querySelectorAll<HTMLElement>("[role=tab]")]);
+		const picked = (tab: HTMLElement) => tab.getAttribute("aria-selected") === "true";
+		tabs.forEach((own, side) => {
+			const watch = new MutationObserver(() => {
+				const other = tabs[1 - side][own.findIndex(picked)];
+				if (other && !picked(other)) other.click();
+			});
+			own.forEach((tab) => watch.observe(tab, { attributes: true, attributeFilter: ["aria-selected"] }));
+		});
+	});
+</script>
+
+<style>
+	.versions,
+	.version {
+		position: absolute;
+		inset: 0;
+	}
+
+	/* The second fades in over the first, which only then goes: fading both
+	   would let the page show through. */
+	.version { transition: opacity 250ms ease, visibility 0s }
+	.version:nth-child(2) { opacity: 0; visibility: hidden; transition-delay: 0s, 250ms }
+	[data-second] .version:nth-child(2) { opacity: 1; visibility: visible; transition-delay: 0s }
+	[data-second] .version:nth-child(1) { visibility: hidden; transition-delay: 0s, 250ms }
+
+	button {
+		position: absolute;
+		left: 50%;
+		bottom: 0;
+		/* Small to look at, not to hit. */
+		padding: 16px 20px 22px;
+		transform: translateX(-50%);
+		appearance: none;
+		border: 0;
+		background: none;
+		/* My name's type (index.astro), smaller. */
+		font-family: inherit;
+		font-size: 12px;
+		font-weight: 500;
+		letter-spacing: inherit;
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+		color: #333;
+		cursor: pointer;
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	button:focus-visible { outline: 2px solid currentColor; outline-offset: -10px; border-radius: 16px }
+
+	@media (prefers-reduced-motion: reduce) {
+		.version { transition: none }
+	}
+</style>
