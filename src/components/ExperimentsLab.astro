@@ -222,13 +222,14 @@ const tileStyle = (tile: LabTile) => {
 		position: relative;
 	}
 
-	/* Under the tile's right corner, in my name's type (index.astro), smaller. */
+	/* Under the middle of the tile, in my name's type (index.astro), smaller. */
 	.lab-flip-button {
 		position: absolute;
 		top: 100%;
-		right: 0;
+		left: 50%;
+		transform: translateX(-50%);
 		/* Small to look at, not to hit. */
-		padding: 6px 6px 16px 24px;
+		padding: 6px 24px 16px;
 		appearance: none;
 		border: 0;
 		background: none;
@@ -538,7 +539,8 @@ const tileStyle = (tile: LabTile) => {
 		.lab-flip-button {
 			position: static;
 			display: block;
-			margin-left: auto;
+			margin-inline: auto;
+			transform: none;
 			padding-bottom: 10px;
 		}
 
