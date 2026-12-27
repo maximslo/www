@@ -25,7 +25,7 @@ const VARIATIONS: { name: string; note: string; look: string; kind?: Kind; slabs
 	{ name: "Soft fill", note: "No track. The selected option is a faint flat patch on the same sheet: Apple's way.", look: "fill", slabs: [CARD] },
 	{ name: "Solid pill", note: "One solid pill, no track. The clearest to read.", look: "solid", slabs: [CARD] },
 	{ name: "Outline", note: "Only a thin line around the selected option.", look: "outline", slabs: [CARD] },
-	{ name: "Just type", note: "No shapes at all: bright and bold, or dim.", look: "type", slabs: [CARD] },
+	{ name: "Just type", note: "No shapes at all: just bold, or light.", look: "type", slabs: [CARD] },
 	{ name: "Underline", note: "A short bar slides under the selected option.", look: "underline", slabs: [CARD] },
 	{ name: "Darker patch", note: "A flat track with a darker selection, as in your Command / Inbox picture.", look: "dark", slabs: [CARD] },
 	{ name: "Built into the card", note: "The options are the card's bottom edge, split by hairlines.", look: "band", slabs: [CARD] },
@@ -35,8 +35,8 @@ const VARIATIONS: { name: string; note: string; look: string; kind?: Kind; slabs
 	{ name: "The title is the switch", note: "The chamber's name is the heading. Tap it for the next one.", look: "title", kind: "cycle", slabs: [CARD] },
 	// The shader draws each slab straight from the photo, so the switch is cut
 	// into the card, not laid over its glass.
-	{ name: "Switch inside", note: "The switch above the bar, cut into the card so it's still one layer. The site's colours: white options, quiet LIVE and T, blue and red numbers.", look: "inside", slabs: [[99.5, 223, 686, 406, 170, 5], [137.5, 337, 610, 92, 46, 2, 0.05]] },
-	{ name: "Like your references", note: "White for what matters, dimmer white for the rest, flat patches for buttons. Only the bar has colour.", look: "plain", slabs: [[99.5, 229, 686, 394, 170, 5]] },
+	{ name: "Switch inside", note: "The switch above the bar, cut into the card so it's still one layer. Blue and red numbers, as on the site.", look: "inside", slabs: [[99.5, 223, 686, 406, 170, 5], [137.5, 337, 610, 92, 46, 2, 0.05]] },
+	{ name: "Like your references", note: "White numbers, dimmer white for the rest, flat patches for buttons. Only the bar has colour.", look: "plain", slabs: [[99.5, 229, 686, 394, 170, 5]] },
 ];
 
 // A squircle as a polygon: width, height, corner, exponent.
@@ -340,18 +340,21 @@ const TONES = [["dark", "Dark"], ["clear", "Clear, dimmed"], ["light", "Light"],
 	.lab canvas { position: absolute; inset: 0; width: 100%; height: 100% }
 
 	/* Ink and fills for each glass. */
-	body { --ink: #fff; --quiet: rgb(255 255 255 / .62); --fill: rgb(255 255 255 / .2); --sunk: rgb(0 0 0 / .2); --hair: rgb(255 255 255 / .2); --on: #111; --d: #4ba6f7; --r: #ff665e }
+	/* The options, and LIVE and the T, are the same on all of them: number 0's. Its
+	   tint is dark, so on dark glass it's as faint in white. */
+	body { --label: #fff; --tag: rgb(255 255 255 / .28); --ink: #fff; --quiet: rgb(255 255 255 / .62); --fill: rgb(255 255 255 / .2); --sunk: rgb(0 0 0 / .2); --hair: rgb(255 255 255 / .2); --on: #111; --d: #4ba6f7; --r: #ff665e }
+	body:is([data-tone="light"], [data-tone="now"]) { --tag: rgb(40 50 70 / .28) }
 	body[data-tone="light"] { --ink: #10131a; --quiet: rgb(16 19 26 / .62); --fill: rgb(16 19 26 / .1); --sunk: rgb(16 19 26 / .08); --hair: rgb(16 19 26 / .14); --on: #fff; --d: #005f99; --r: #be1c23 }
 	body[data-tone="now"] { --quiet: rgb(255 255 255 / .8); --fill: rgb(255 255 255 / .34); --d: #00558c; --r: #bb1a20 }
 
 	.box { --u: calc(100cqw / 880); --move: 480ms cubic-bezier(.3, .9, .3, 1); position: absolute; left: calc(99.5 * var(--u)); top: calc(236.5 * var(--u)); width: calc(686 * var(--u)); height: calc(360 * var(--u)); color: var(--ink); font-family: Franklin, "Helvetica Neue", Helvetica, Arial, sans-serif }
 	.box > *, .bar > *, .pick { position: absolute }
-	.box .live { left: calc(50 * var(--u)); top: calc(36.5 * var(--u)); font-size: calc(26.5 * var(--u)); font-weight: 800; letter-spacing: .035em }
-	.box .logo { left: calc(606 * var(--u)); top: calc(36 * var(--u)); width: calc(26 * var(--u)); fill: currentColor; overflow: visible }
+	.box .live { left: calc(50 * var(--u)); top: calc(36.5 * var(--u)); font-size: calc(26.5 * var(--u)); font-weight: 800; letter-spacing: .035em; color: var(--tag) }
+	.box .logo { left: calc(606 * var(--u)); top: calc(36 * var(--u)); width: calc(26 * var(--u)); fill: var(--tag); overflow: visible }
 
 	.lab .tabs { left: calc(45 * var(--u)); top: calc(104 * var(--u)); width: calc(596 * var(--u)); height: calc(76 * var(--u)); display: grid; grid-template-columns: repeat(3, 1fr) }
 	.lab .pick { inset-block: 0; left: 0; width: calc(100% / 3); border-radius: calc(38 * var(--u)); transform: translateX(calc(var(--at) * 100%)); transition: transform var(--move) }
-	.lab button { position: relative; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); font: 500 calc(29.3 * var(--u)) / 1 "Tools Geist", system-ui, sans-serif; letter-spacing: -.02em; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: color 200ms, opacity 200ms }
+	.lab button { position: relative; margin: 0; padding: 0; border: 0; background: none; color: var(--label); font: 500 calc(29.3 * var(--u)) / 1 "Tools Geist", system-ui, sans-serif; letter-spacing: -.02em; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: color 200ms, opacity 200ms }
 	.lab button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: calc(38 * var(--u)) }
 
 	.lab .bar { left: calc((153.5 + var(--give)) * var(--u)); right: calc((158.5 + var(--give)) * var(--u)); top: calc(258 * var(--u)); height: calc(29.5 * var(--u)); border-radius: calc(15 * var(--u)); background: var(--fill); transition: left var(--move), right var(--move) }
@@ -370,13 +373,14 @@ const TONES = [["dark", "Dark"], ["clear", "Clear, dimmed"], ["light", "Light"],
 	/* 1 to 6: the same card, six selections. */
 	.fill .pick { background: var(--fill) }
 	.solid .pick { background: var(--ink) }
+	/* The one exception: white words can't go on a white pill. */
 	.solid button[aria-pressed="true"] { color: var(--on) }
-	.outline .pick { border: max(1px, calc(2 * var(--u))) solid var(--ink); opacity: .8 }
-	.type button, .underline button { color: var(--quiet) }
-	.type button[aria-pressed="true"], .underline button[aria-pressed="true"] { color: var(--ink); font-weight: 600 }
+	.outline .pick { border: max(1px, calc(2 * var(--u))) solid var(--label); opacity: .8 }
+	.type button { font-family: "Tools Geist", system-ui, sans-serif; font-weight: 400 }
+	.type button[aria-pressed="true"], .underline button[aria-pressed="true"] { font-weight: 600 }
 	.type .pick { display: none }
 	.type button { font-size: calc(33 * var(--u)) }
-	.underline .pick { inset-block: auto 0; height: calc(5 * var(--u)); background: linear-gradient(var(--ink), var(--ink)) center / 34% 100% no-repeat; border-radius: 0 }
+	.underline .pick { inset-block: auto 0; height: calc(5 * var(--u)); background: linear-gradient(var(--label), var(--label)) center / 34% 100% no-repeat; border-radius: 0 }
 	.dark .tabs { border-radius: calc(38 * var(--u)); background: var(--fill) }
 	.dark .pick { background: var(--sunk); inset-block: calc(5 * var(--u)); left: calc(5 * var(--u)); width: calc((100% - 10 * var(--u)) / 3) }
 	body[data-tone="light"] .dark .pick { background: rgb(16 19 26 / .16) }
@@ -397,20 +401,19 @@ const TONES = [["dark", "Dark"], ["clear", "Clear, dimmed"], ["light", "Light"],
 	.bare .box { top: calc(236.5 * var(--u)) }
 	.bare .bar { top: calc(190 * var(--u)) }
 	/* On the bright photos its words are dark; only the switch follows the glass. */
-	body:not([data-bg="night"]) .bare .box { --d: #00558c; --r: #bb1a20 }
-	body:not([data-bg="night"]) .bare :is(.live, .logo, .majority) { color: #10131a }
+	body:not([data-bg="night"]) .bare .box { --tag: rgb(40 50 70 / .28); --d: #00558c; --r: #bb1a20 }
+	body:not([data-bg="night"]) .bare .majority { color: #10131a }
 	body:not([data-bg="night"]) .bare .line { background: #10131a }
-	body[data-bg="night"] .bare .box { --d: #4ba6f7; --r: #ff665e }
-	body[data-bg="night"] .bare :is(.live, .logo, .majority) { color: #fff }
+	body[data-bg="night"] .bare .box { --tag: rgb(255 255 255 / .28); --d: #4ba6f7; --r: #ff665e }
+	body[data-bg="night"] .bare .majority { color: #fff }
 	body[data-bg="night"] .bare .line { background: #fff }
 	.bare .live, .bare .logo { top: calc(20 * var(--u)) }
 
 	/* 12: 8's switch, in the card with the same margin at both sides. */
-	.inside .box { top: calc(223 * var(--u)); height: calc(406 * var(--u)); --d: #3391e0; --r: #ee4a45; --soft: rgb(255 255 255 / .5) }
-	body:is([data-tone="light"], [data-tone="now"]) .inside .box { --d: #00558c; --r: #bb1a20; --soft: rgb(40 50 70 / .42) }
+	.inside .box { top: calc(223 * var(--u)); height: calc(406 * var(--u)); --d: #3391e0; --r: #ee4a45 }
+	body:is([data-tone="light"], [data-tone="now"]) .inside .box { --d: #00558c; --r: #bb1a20 }
 	.inside .tabs { left: calc(46 * var(--u)); top: calc(122 * var(--u)); width: calc(594 * var(--u)) }
 	.inside .bar { top: calc(290 * var(--u)) }
-	.inside :is(.live, .logo) { color: var(--soft) }
 	.inside .live { top: calc(56 * var(--u)) }
 	.inside .logo { top: calc(52 * var(--u)) }
 	body[data-tone="now"] :is(.inside, .plain) .majority { color: #10131a }
