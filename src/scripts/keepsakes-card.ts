@@ -43,8 +43,8 @@ const STYLE = `
 	.card-view button { position: absolute; margin: 0; padding: 0; border: 0; color: #000; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
 	.card-view button::after { content: ""; position: absolute; inset: -5px }
 	.card-view button:focus-visible { outline: 2px solid #000; outline-offset: 3px }
-	.card-view .back { left: 10vw; top: 9.2vh; width: 8vw; height: 10vh; display: grid; place-items: center; background: none; border-radius: 2vw }
-	.card-view .back svg { width: 4.2vw; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+	.card-view .back { left: 9.4vw; top: 9.2vh; width: 8vw; height: 10vh; display: grid; place-items: center; background: none; border-radius: 2vw }
+	.card-view .back svg { width: 3vw; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
 	.card-view .buy { left: 25.5vw; top: 81.6vh; width: 49vw; height: 9.4vh; display: flex; align-items: center; justify-content: center; border-radius: 99px; background: #fff; font: 500 4.7vw/1 -apple-system, "SF Pro Display", "SF Pro", Geist, system-ui, sans-serif; letter-spacing: -.01em; white-space: pre }
 	.card-view .buy svg { width: .86em; height: 1.05em; margin: -.14em .06em 0 0; fill: currentColor }
 	.card-view .buy:active { background: #f1eeee }
