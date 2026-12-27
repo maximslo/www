@@ -12,6 +12,7 @@
 
 import { enlargeItems } from "./keepsakes-card";
 import { sharpenItems } from "./keepsakes-sharpen";
+import { zoomable } from "./keepsakes-zoom";
 
 // A pause this long between wheel events means a new gesture.
 const GESTURE_GAP_MS = 150;
@@ -96,44 +97,6 @@ if (stage) {
 		{ passive: false },
 	);
 
-	// How the Keepsakes mock sits in its tile (`framing` in lab-tiles.json).
-	// Everything in it is sized in rem.
-	const FRAMING: Record<string, string> = {
-		// Zoomed out a little from the mock's own framing (1.674vh, 9.5vh), for
-		// more room around the phone.
-		phone: `
-			html { font-size: min(1.42vh, 1.9vw) }
-			.phone { bottom: 13vh }`,
-		// No phone: its 39rem wide screen is the tile, edge to edge, from just
-		// above "Keepsakes" to just under "You Went!", without the tab bar. The fade to white at the
-		// bottom goes too, or that edge would be lost on the white page.
-		screen: `
-			/* Between the mock's own SemiBold and Bold: cut from the variable Geist. */
-			@font-face { font-family: Geist; font-weight: 650; src: url(/fonts/geist-650.woff2) format("woff2") }
-			.h { font-weight: 650 }
-			/* One tone, midway in the mock's gradient. The same as an enlarged
-			   item's back button (keepsakes-card.ts). */
-			.pill { background: #fcd7d7 }
-			html { font-size: calc(100vw / 39) }
-			body { background: #fbe3e4 }
-			.bg, .btn, .add, .fade, .home { display: none }
-			.phone { left: -1rem; top: -44.5rem; bottom: auto; margin: 0; border-radius: 0; background: none; box-shadow: none }
-			.screen { border-radius: 0 }
-			/* All but the carousel, scaled so its outer edges sit 3.125rem in
-			   from the tile's sides: the chat's own 35px inset
-			   (its 32px --screen-pad at 1.1) when the tile is its full 439px.
-			   Except up and down: the header sits 2.5rem lower, by the carousel,
-			   and "You Went!" 1.75rem lower, where the tab bar was. */
-			.group { inset: 0; pointer-events: none }
-			.group > * { position: absolute }
-			.group.above { transform: translateY(.465rem) scale(.915); transform-origin: 50% 48.66rem }
-			.group.below { transform: translateY(1.75rem) scale(.8757); transform-origin: 50% 79.4rem }
-			/* 2.42rem lower: midway between "Ship or pick-up" and "You Went!". */
-			.carousel { top: 54.22rem }
-			/* The tab bar: its icons, and my face as the last of them. */
-			.group.below > svg, .group.below > img { display: none }`,
-	};
-
 	// A live page in a tile (the Keepsakes mock) gets its own wheel events, which
 	// never reach the stage. Its carousel takes sideways swipes that start on it;
 	// everything else moves the row, as over any other project. That includes up
@@ -154,25 +117,16 @@ if (stage) {
 		// The mock keeps every touch that starts on the carousel. In the stack on
 		// phones, up and down has to scroll the projects.
 		const style = page.createElement("style");
-		style.textContent = `.carousel { touch-action: pan-y pinch-zoom !important } ${FRAMING[frame.dataset.framing ?? ""] ?? FRAMING.phone}`;
+		style.textContent = `.carousel { touch-action: pan-y pinch-zoom !important }`;
 		page.head.append(style);
-		if (frame.dataset.framing === "screen") {
-			const parts = [...carousel.parentElement!.children];
-			const split = parts.indexOf(carousel);
-			const group = (name: string, elements: Element[]) => {
-				const box = page.createElement("div");
-				box.className = `group ${name}`;
-				box.append(...elements);
-				return box;
-			};
-			carousel.before(group("above", parts.slice(0, split)));
-			carousel.after(group("below", parts.slice(split + 1)));
-		}
+		const zoom = zoomable(page, carousel, () => sharpen());
 		// What's left behind the item is the tile's own background: pink, or the
 		// table the phone is on.
-		if (frame.dataset.framing === "screen") enlargeItems(page, carousel, [...page.querySelectorAll(".group, .carousel")], { buy: true });
-		else enlargeItems(page, carousel, [...page.querySelectorAll(".phone")], { only: "card" });
-		sharpenItems(page, carousel);
+		enlargeItems(page, carousel, {
+			fades: () => page.querySelectorAll(zoom.isOut() ? ".phone" : ".group, .carousel"),
+			buy: () => !zoom.isOut(),
+		});
+		const sharpen = sharpenItems(page, carousel, zoom.scale);
 
 		let carouselHasIt = false;
 		page.addEventListener(

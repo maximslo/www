@@ -10,11 +10,42 @@
         "preview": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAgACBQH1AAD//gAQTGF2YzYyLjI4LjEwMgD/2wBDAAgKCgsKCw0NDQ0NDRAPEBAQEBAQEBAQEBASEhIVFRUSEhIQEBISFBQVFRcXFxUVFRUXFxkZGR4eHBwjIyQrKzP/xABvAAADAQEAAAAAAAAAAAAAAAADAQACBwEBAQEBAAAAAAAAAAAAAAAAAAIBAxAAAQMCBQMFAQAAAAAAAAAAAQIRABIDMUFhcSFCgZGhURNysSIRAQADAAEFAQEAAAAAAAAAAAARAWEhAjEioXFRQf/AABEIABQAFAMBEgACEgADEgD/2gAMAwEAAhEDEQA/AOvBVJBCajkM9SNWhA1J11bDMThdxrV1U4w6rYvcqZSmtkdLgEgOw/og++0CgD5TdKlOkFADilSclADBz3kT01e9mxzM38/iouPZPjHH7qPBLzVYTjavL1SioeXEpM5aWxtE5ZopQwGpFtynrAqzfj07TSsE/UfkADgsBtIYDaAH/9k="
       },
       {
+        "aspect": "1200 / 1210",
+        "image": "/images/cooking.jpg",
+        "placeholder": "#c4b8a8",
+        "href": "https://cooking.nytimes.com",
+        "action": "Visit project",
+        "preview": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAJXAlvAAD//gAQTGF2YzYyLjI4LjEwMgD/2wBDAAgKCgsKCw0NDQ0NDRAPEBAQEBAQEBAQEBASEhIVFRUSEhIQEBISFBQVFRcXFxUVFRUXFxkZGR4eHBwjIyQrKzP/xAB5AAADAAMBAAAAAAAAAAAAAAAFBgECBAMHAQADAQEBAAAAAAAAAAAAAAADAQQFAgAQAAIBAwMDBAMBAQAAAAAAAAECAxEAEjEEIQUTUSIyoYHRkUEjMxEAAgIBAwQDAQEAAAAAAAAAAQACESESgUEicTIDMfChkVH/wAARCAAUABQDARIAAhIAAxIA/9oADAMBAAIRAxEAPwA3GmyldB23ozqD6SppXkAnQ0s7tVPbiYUqJUx5OJNdMhoPJpeYB1WQaFk7BphxvTdKRETRyilV5usXXzXawj+pdI2e3hjaKGVnllxAZg2IKM+FBwaAa/Jtz6hIiwRZpX/VfJrVWHFi6JxJhEg4/c1/Gyfiv1+yZl1HGyCPlh8cl2jK5HZYfQ/NvTy7csdVpxTt4/FbztEk2qIdDXH/AFnEZfS70SmailmAVgwxONCun8vPa+77Nn57PuUKnl1F5FiUGR35qMmJofNNLnVP+a2pSJw8yeogLipUhbI+pv3ck9xsekPSTUVP/9k="
+      },
+      {
+        "aspect": "1551 / 1503",
+        "video": "/videos/project-one.mp4",
+        "poster": "/videos/project-one.jpg",
+        "placeholder": "#8d91e5",
+        "title": "The Future of AI & News",
+        "detail": "OpenAI × Washington Post",
+        "preview": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF2YzYyLjI4LjEwMgD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAATABQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDVtomYPJ/COKfdxYiYgYwBW9DbpBYrD8uTy2VGfzqtqFwyxCNI4yScn92v+FfYKTepy/VuSmc46AHHpRVma3lkkLYwT1wMDNFNSRxPD1b7G5M7FuSagYknmiiqWx7hMgG3pRRRUPco/9k="
+      },
+      {
+        "aspect": "1551 / 1503",
+        "widget": "election-tools",
+        "bg": "#b3b390",
+        "title": "Election Developer Tools"
+      },
+      {
+        "aspect": "1551 / 1503",
+        "video": "/videos/goal-2.mp4",
+        "poster": "/videos/goal-2.jpg",
+        "placeholder": "#eec8c5",
+        "preview": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAEAAPAAD//gAQTGF2YzYyLjI4LjEwMgD/2wBDAAgKCgsKCw0NDQ0NDRAPEBAQEBAQEBAQEBASEhIVFRUSEhIQEBISFBQVFRcXFxUVFRUXFxkZGR4eHBwjIyQrKzP/xABgAAEBAQAAAAAAAAAAAAAAAAAFAAcBAQEBAAAAAAAAAAAAAAAAAAMBAhAAAgICAwEBAAAAAAAAAAAAAQIRABIEBQMhExQRAAICAwEBAAAAAAAAAAAAABESADECASFBE//AABEIABAAFAMBIgACEQADEQD/2gAMAwEAAhEDEQA/ANvpWjyunyR7BrdjP8wpaUdPHnEjNRIOJgiq0vR4vT43P83WU+gUNLu/iTiBmxgCTAFzsnQA9jY/JM2d+IAt9b2qilrWtMKf/9k="
+      }
+    ],
+    [
+      {
         "aspect": "1 / 1",
         "embed": "/keepsakes/index.html",
-        "framing": "screen",
         "placeholder": "#f8d5d6",
-        "title": "Keepsakes, an interactive prototype without the phone"
+        "title": "Keepsakes, an interactive prototype"
       },
       {
         "aspect": "1200 / 1210",
@@ -47,46 +78,6 @@
         "placeholder": "#ffffff",
         "preview": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF2YzYyLjI4LjEwMgD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAATABQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD6dvrmeE7ba3Sd9hbaZgh/X+dVp9Qv45FCaaDGUBLvcquH/u47/WsbxhpeqXV8k+liOQ+SIwjOY8Nu67sHjBJI/wBgetVIoNWjuNKtNQiEhNydk8iGXaAhbcWGQG6qM4+taNR0VzSnBtOS18n+fc7hCWRSwwSMkZziilHSiszMKKKKACiiigD/2Q==",
         "bg": "#ffffff"
-      }
-    ],
-    [
-      {
-        "aspect": "1 / 1",
-        "embed": "/keepsakes/index.html",
-        "placeholder": "#a2867b",
-        "title": "Keepsakes, an interactive prototype",
-        "preview": "data:image/jpeg;base64,/9j//gAQTGF2YzYyLjI4LjEwMgD/2wBDAAgKCgsKCw0NDQ0NDRAPEBAQEBAQEBAQEBASEhIVFRUSEhIQEBISFBQVFRcXFxUVFRUXFxkZGR4eHBwjIyQrKzP/xAB6AAEBAQEAAAAAAAAAAAAAAAAFBwQGAQADAQEBAAAAAAAAAAAAAAAEAQADAgUQAAIBAwQAAwkBAQAAAAAAAAECAxEEEgAFITEUoUEGIhOxUZFyNCMzMhEAAQMDAwQDAQAAAAAAAAAAAQIAMREhAxIiE4FRYXJxBDJB/8AAEQgAFAAUAwESAAISAAMSAP/aAAwDAQACEQMRAD8Aw2E97e0RYXnaNRgqSxwkc9lpHUcUHANdN+zm2NHdTAXPxA0S0Nu9GGMgalT1Wn2roDAkBSrno+PrHl1ChRSks/OgqT1u9cx0i5l5rjb93jCN4SdEUMWY3NuOCQXYrHKMhiDwAdUG926Tws7me6rhM+LOKe8hGJp6L6d86NPsqO7uPTXdWGDjxnULf3wyOYKI2hMx5c4knkZyWky6pkwY0p1XXPbetq9splulibmqlCfPXlkklvJr1WTUfLJAAFnIIpLDXcruzlL28r27UpWJmQkfQlWqRo6b/s6JRYWJbTDyybpALSpfSW++bnK6xPdTukhxdWllIZTwQRnQjQdn+xD+a/PSWVUO5Tl/kuSlFRtS+kyHbYdrssB/FfPSkH+Y143Ivu82URRsy//Z",
-        "framing": "phone"
-      },
-      {
-        "aspect": "1200 / 1210",
-        "image": "/images/cooking.jpg",
-        "placeholder": "#c4b8a8",
-        "href": "https://cooking.nytimes.com",
-        "action": "Visit project",
-        "preview": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAJXAlvAAD//gAQTGF2YzYyLjI4LjEwMgD/2wBDAAgKCgsKCw0NDQ0NDRAPEBAQEBAQEBAQEBASEhIVFRUSEhIQEBISFBQVFRcXFxUVFRUXFxkZGR4eHBwjIyQrKzP/xAB5AAADAAMBAAAAAAAAAAAAAAAFBgECBAMHAQADAQEBAAAAAAAAAAAAAAADAQQFAgAQAAIBAwMDBAMBAQAAAAAAAAECAxEAEjEEIQUTUSIyoYHRkUEjMxEAAgIBAwQDAQEAAAAAAAAAAQACESESgUEicTIDMfChkVH/wAARCAAUABQDARIAAhIAAxIA/9oADAMBAAIRAxEAPwA3GmyldB23ozqD6SppXkAnQ0s7tVPbiYUqJUx5OJNdMhoPJpeYB1WQaFk7BphxvTdKRETRyilV5usXXzXawj+pdI2e3hjaKGVnllxAZg2IKM+FBwaAa/Jtz6hIiwRZpX/VfJrVWHFi6JxJhEg4/c1/Gyfiv1+yZl1HGyCPlh8cl2jK5HZYfQ/NvTy7csdVpxTt4/FbztEk2qIdDXH/AFnEZfS70SmailmAVgwxONCun8vPa+77Nn57PuUKnl1F5FiUGR35qMmJofNNLnVP+a2pSJw8yeogLipUhbI+pv3ck9xsekPSTUVP/9k="
-      },
-      {
-        "aspect": "1551 / 1503",
-        "video": "/videos/project-one.mp4",
-        "poster": "/videos/project-one.jpg",
-        "placeholder": "#8d91e5",
-        "title": "The Future of AI & News",
-        "detail": "OpenAI × Washington Post",
-        "preview": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF2YzYyLjI4LjEwMgD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAATABQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDVtomYPJ/COKfdxYiYgYwBW9DbpBYrD8uTy2VGfzqtqFwyxCNI4yScn92v+FfYKTepy/VuSmc46AHHpRVma3lkkLYwT1wMDNFNSRxPD1b7G5M7FuSagYknmiiqWx7hMgG3pRRRUPco/9k="
-      },
-      {
-        "aspect": "1551 / 1503",
-        "widget": "election-tools",
-        "bg": "#b3b390",
-        "title": "Election Developer Tools"
-      },
-      {
-        "aspect": "1551 / 1503",
-        "video": "/videos/goal-2.mp4",
-        "poster": "/videos/goal-2.jpg",
-        "placeholder": "#eec8c5",
-        "preview": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAEAAPAAD//gAQTGF2YzYyLjI4LjEwMgD/2wBDAAgKCgsKCw0NDQ0NDRAPEBAQEBAQEBAQEBASEhIVFRUSEhIQEBISFBQVFRcXFxUVFRUXFxkZGR4eHBwjIyQrKzP/xABgAAEBAQAAAAAAAAAAAAAAAAAFAAcBAQEBAAAAAAAAAAAAAAAAAAMBAhAAAgICAwEBAAAAAAAAAAAAAQIRABIEBQMhExQRAAICAwEBAAAAAAAAAAAAABESADECASFBE//AABEIABAAFAMBIgACEQADEQD/2gAMAwEAAhEDEQA/ANvpWjyunyR7BrdjP8wpaUdPHnEjNRIOJgiq0vR4vT43P83WU+gUNLu/iTiBmxgCTAFzsnQA9jY/JM2d+IAt9b2qilrWtMKf/9k="
       }
     ]
   ]

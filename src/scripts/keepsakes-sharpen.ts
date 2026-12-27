@@ -71,7 +71,8 @@ function sharpen(image: ImageData, amount: number) {
 	return out;
 }
 
-export function sharpenItems(page: Document, carousel: HTMLElement) {
+/** `scale`: how much smaller than its layout the carousel is drawn. The result redraws, for when that changes. */
+export function sharpenItems(page: Document, carousel: HTMLElement, scale: () => number) {
 	const view = page.defaultView!;
 	type Picture = { url: string; elements: Element[]; width: number; blob?: string };
 	const pictures = new Map<string, Picture>();
@@ -101,7 +102,7 @@ export function sharpenItems(page: Document, carousel: HTMLElement) {
 		await file.decode();
 		const { naturalWidth, naturalHeight } = file;
 		const density = view.devicePixelRatio;
-		const width = Math.round(drawnWidth(picture.elements[0], naturalWidth / naturalHeight) * density * OVERSIZE);
+		const width = Math.round(drawnWidth(picture.elements[0], naturalWidth / naturalHeight) * scale() * density * OVERSIZE);
 		if (!width || width === picture.width) return;
 		picture.width = width;
 
@@ -146,4 +147,6 @@ export function sharpenItems(page: Document, carousel: HTMLElement) {
 		clearTimeout(timer);
 		timer = window.setTimeout(redrawAll, 300);
 	});
+
+	return redrawAll;
 }

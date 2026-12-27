@@ -1,7 +1,7 @@
 /**
  * Click something in the Keepsakes mock's carousel and it lifts out and grows
  * in the middle of the tile while everything else in there fades. Click again,
- * or Esc, and it goes back to its place. With `buy`, there's a back button too,
+ * or Esc, and it goes back to its place. Close up, there's a back button too,
  * and Apple's own Buy with Apple Pay button under the item, which doesn't do
  * anything yet.
  *
@@ -38,8 +38,6 @@ const TAP_PX = 6;
 // it, from 80% down.
 const STYLE = `
 	.carousel:not(.drag) ${CARD} { cursor: zoom-in }
-	.fades { transition: opacity ${CLOSE_DURATION}ms ease }
-	.card-open .fades { opacity: 0; pointer-events: none; transition-duration: 320ms }
 	.card-view { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; cursor: zoom-out; outline: none }
 	.card-view div { --width: min(72vw, 56vh * var(--ratio)); position: relative; top: min(-1.1vh, 24vh - var(--width) / var(--ratio) / 2); width: var(--width); aspect-ratio: var(--ratio) }
 	.card-view button { position: absolute; margin: 0; padding: 0; border: 0; color: #000; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
@@ -71,8 +69,8 @@ const DRAWN_BUTTON = `
 
 type Picture = { file: HTMLImageElement; loaded: boolean; load: () => Promise<void> };
 
-/** `only`: just that one of them can be enlarged. `buy`: with a back button and a buy button. */
-export function enlargeItems(page: Document, carousel: HTMLElement, fades: Element[], { only, buy }: { only?: string; buy?: boolean }) {
+/** `fades`: what goes while one's enlarged. `buy`: whether it has a back button and a buy button. */
+export function enlargeItems(page: Document, carousel: HTMLElement, { fades, buy }: { fades: () => Iterable<Element>; buy: () => boolean }) {
 	const style = page.createElement("style");
 	style.textContent = STYLE;
 	page.head.append(style);
@@ -82,7 +80,6 @@ export function enlargeItems(page: Document, carousel: HTMLElement, fades: Eleme
 		// Read now: they're swapped for sharper ones (keepsakes-sharpen.ts).
 		const url = new URL(image.getAttribute("src") ?? image.getAttribute("href")!, page.baseURI).href;
 		const name = url.split("/").pop()!.replace(/\.\w+$/, "");
-		if (only && name !== only) continue;
 		item.dataset.card = name;
 		// The mock holds two of everything.
 		if (pictures.has(name)) continue;
@@ -97,12 +94,12 @@ export function enlargeItems(page: Document, carousel: HTMLElement, fades: Eleme
 		};
 		pictures.set(name, picture);
 	}
-	fades.forEach((element) => element.classList.add("fades"));
 
 	const still = window.matchMedia("(prefers-reduced-motion: reduce)");
 	const root = page.documentElement;
 	let view: HTMLElement | null = null;
 	let item: HTMLElement | null = null;
+	let faded: Element[] = [];
 	let closing = false;
 	let byKeyboard = false;
 
@@ -118,13 +115,11 @@ export function enlargeItems(page: Document, carousel: HTMLElement, fades: Eleme
 		card.append(canvas);
 	};
 	const loadAll = async () => {
-		if (buy) {
-			const script = page.createElement("script");
-			script.src = APPLE_PAY;
-			script.crossOrigin = "anonymous";
-			script.async = true;
-			page.head.append(script);
-		}
+		const script = page.createElement("script");
+		script.src = APPLE_PAY;
+		script.crossOrigin = "anonymous";
+		script.async = true;
+		page.head.append(script);
 		// One that fails gets another go when it's clicked.
 		for (const picture of pictures.values()) await picture.load().catch(() => {});
 	};
@@ -144,7 +139,9 @@ export function enlargeItems(page: Document, carousel: HTMLElement, fades: Eleme
 		const own = card.getBoundingClientRect();
 		const x = rect.left + rect.width / 2 - own.left - own.width / 2;
 		const y = rect.top + rect.height / 2 - own.top - own.height / 2;
-		const scale = (Math.hypot(a, b) * from.offsetWidth) / card.offsetWidth;
+		// The whole phone can be scaled down.
+		const zoom = carousel.getBoundingClientRect().width / carousel.offsetWidth;
+		const scale = (Math.hypot(a, b) * zoom * from.offsetWidth) / card.offsetWidth;
 		const rem = (parseFloat(getComputedStyle(root).fontSize) * card.offsetWidth) / from.offsetWidth;
 		return {
 			transform: `translate(${x}px, ${y}px) rotate(${Math.atan2(b, a)}rad) scale(${scale})`,
@@ -191,7 +188,7 @@ export function enlargeItems(page: Document, carousel: HTMLElement, fades: Eleme
 		view.append(card);
 		page.body.append(view);
 		paint(card, large.loaded ? large.file : shown!);
-		if (buy) {
+		if (buy()) {
 			const apple = !!page.defaultView!.customElements.get("apple-pay-button");
 			view.insertAdjacentHTML("beforeend", BACK + (apple ? APPLE_BUTTON : DRAWN_BUTTON));
 			// Apple's hides itself where there's no Apple Pay. Here it's for show.
@@ -212,7 +209,8 @@ export function enlargeItems(page: Document, carousel: HTMLElement, fades: Eleme
 		view.animate([clipped(), { clipPath: UNCLIPPED }], timing);
 		// Not visibility: the mock sets that itself as the carousel moves.
 		from.style.opacity = "0";
-		root.classList.add("card-open");
+		faded = [...fades()];
+		for (const element of faded) element.animate({ opacity: 0 }, { duration: still.matches ? 0 : 320, easing: "ease", fill: "forwards" });
 	};
 
 	const close = () => {
@@ -240,7 +238,12 @@ export function enlargeItems(page: Document, carousel: HTMLElement, fades: Eleme
 		const { transform, boxShadow } = getComputedStyle(card);
 		const { clipPath } = getComputedStyle(view);
 		for (const element of [view, card]) element.getAnimations().forEach((animation) => animation.cancel());
-		root.classList.remove("card-open");
+		for (const element of faded) {
+			const { opacity } = getComputedStyle(element);
+			// Not the zoom's transitions (keepsakes-zoom.ts).
+			element.getAnimations().forEach((animation) => !(animation instanceof page.defaultView!.CSSTransition) && animation.cancel());
+			element.animate({ opacity: [opacity, "1"] }, { duration: still.matches ? 0 : CLOSE_DURATION, easing: "ease" });
+		}
 		const timing: KeyframeAnimationOptions = { duration: still.matches ? 0 : CLOSE_DURATION, easing: EASING, fill: "forwards" };
 		// Quicker than the card, so it slips in behind the phone's edge instead of
 		// sliding over it on the last stretch.
