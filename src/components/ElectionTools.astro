@@ -343,8 +343,6 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 	:is(.glass, .flowers) .logo { top: calc(52 * var(--u)) }
 	:is(.glass, .flowers) .tabs { top: calc(122 * var(--u)) }
 	:is(.glass, .flowers) .bar { top: calc(290 * var(--u)) }
-	/* Its switch is as round as the glass one's. */
-	.flowers :is(.tabs, .pill, button:focus-visible) { border-radius: calc(38 * var(--u)) }
 	.flowers .card::before { content: ""; position: absolute; inset: 0; background: #fdfdfd; clip-path: var(--outline) }
 
 	.glass .tabs {
