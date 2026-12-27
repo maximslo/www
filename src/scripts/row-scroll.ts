@@ -97,6 +97,8 @@ if (stage) {
 	);
 
 	// How the Keepsakes mock sits in its tile (`framing` in lab-tiles.json).
+	// "customize" is "screen" with a Customize button over an enlarged item
+	// instead of a back arrow.
 	// Everything in it is sized in rem.
 	const FRAMING: Record<string, string> = {
 		// Zoomed out a little from the mock's own framing (1.674vh, 9.5vh), for
@@ -150,10 +152,11 @@ if (stage) {
 
 		// The mock keeps every touch that starts on the carousel. In the stack on
 		// phones, up and down has to scroll the projects.
+		const framing = frame.dataset.framing === "customize" ? "screen" : frame.dataset.framing;
 		const style = page.createElement("style");
-		style.textContent = `.carousel { touch-action: pan-y pinch-zoom !important } ${FRAMING[frame.dataset.framing ?? ""] ?? FRAMING.phone}`;
+		style.textContent = `.carousel { touch-action: pan-y pinch-zoom !important } ${FRAMING[framing ?? ""] ?? FRAMING.phone}`;
 		page.head.append(style);
-		if (frame.dataset.framing === "screen") {
+		if (framing === "screen") {
 			const parts = [...carousel.parentElement!.children];
 			const split = parts.indexOf(carousel);
 			const group = (name: string, elements: Element[]) => {
@@ -167,8 +170,10 @@ if (stage) {
 		}
 		// What's left behind the item is the tile's own background: pink, or the
 		// table the phone is on.
-		if (frame.dataset.framing === "screen") enlargeItems(page, carousel, [...page.querySelectorAll(".group, .carousel")], { buy: true });
-		else enlargeItems(page, carousel, [...page.querySelectorAll(".phone")], { only: "card" });
+		if (framing === "screen") {
+			const above = frame.dataset.framing === "customize" ? "customize" : "back";
+			enlargeItems(page, carousel, [...page.querySelectorAll(".group, .carousel")], { above });
+		} else enlargeItems(page, carousel, [...page.querySelectorAll(".phone")], { only: "card" });
 		sharpenItems(page, carousel);
 
 		let carouselHasIt = false;
