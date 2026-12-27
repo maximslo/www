@@ -47,7 +47,7 @@ const STYLE = `
 	.card-view button:focus-visible { outline: 2px solid #000; outline-offset: 3px }
 	.card-view.customizes div { --width: min(72vw, 50vh * var(--ratio)); top: -1.1vh }
 	/* Both like the mock's own Customize button, at the size it has in the tile (.915). */
-	.card-view .back, .card-view .customize { border: .0915rem solid rgba(70, 35, 40, .36); border-radius: 9rem; background: linear-gradient(90deg, #fce4e5, #fbc9c9); height: 3.294rem }
+	.card-view .back, .card-view .customize { border: .0915rem solid rgba(70, 35, 40, .36); border-radius: 9rem; background: #fcd7d7; height: 3.294rem }
 	.card-view .back:active, .card-view .customize:active { filter: brightness(.96) }
 	.card-view .back { left: 3.125rem; top: 9.97vh; width: 3.294rem }
 	.card-view .back::after { inset: -8px; border-radius: 50% }

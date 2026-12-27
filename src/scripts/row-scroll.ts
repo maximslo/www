@@ -113,6 +113,9 @@ if (stage) {
 			/* Between the mock's own SemiBold and Bold: cut from the variable Geist. */
 			@font-face { font-family: Geist; font-weight: 650; src: url(/fonts/geist-650.woff2) format("woff2") }
 			.h { font-weight: 650 }
+			/* One tone, midway in the mock's gradient. The same as over an enlarged
+			   item (keepsakes-card.ts). */
+			.pill { background: #fcd7d7 }
 			html { font-size: calc(100vw / 39) }
 			body { background: #fbe3e4 }
 			.bg, .btn, .add, .fade, .home { display: none }
