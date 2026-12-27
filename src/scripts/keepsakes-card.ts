@@ -33,7 +33,7 @@ const EASING = "cubic-bezier(0.16, 1, 0.3, 1)";
 const TAP_PX = 6;
 
 // 72% of a square tile across, or 66% down. The middle of the tile, unless
-// that's too low for what goes under it, from 82% down: then as much higher.
+// that's too low for what goes under it, from 81% down: then as much higher.
 const STYLE = `
 	.carousel:not(.drag) ${CARD} { cursor: zoom-in }
 	.fades { transition: opacity ${CLOSE_DURATION}ms ease }
@@ -45,7 +45,7 @@ const STYLE = `
 	.card-view button:focus-visible { outline: 2px solid #000; outline-offset: 3px }
 	.card-view .back { left: 9.4vw; top: 9.2vh; width: 8vw; height: 10vh; display: grid; place-items: center; background: none; border-radius: 2vw }
 	.card-view .back svg { width: 3vw; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
-	.card-view .buy { left: 25.5vw; top: 81.6vh; width: 49vw; height: 9.4vh; display: flex; align-items: center; justify-content: center; border-radius: 99px; background: #fff; font: 500 4.7vw/1 -apple-system, "SF Pro Display", "SF Pro", Geist, system-ui, sans-serif; letter-spacing: -.01em; white-space: pre }
+	.card-view .buy { left: 24vw; top: 81vh; width: 52vw; height: 10vh; display: flex; align-items: center; justify-content: center; border-radius: 99px; background: #fff; font: 500 5vw/1 -apple-system, "SF Pro Display", "SF Pro", Geist, system-ui, sans-serif; letter-spacing: -.01em; white-space: pre }
 	.card-view .buy svg { width: .86em; height: 1.05em; margin: -.14em .06em 0 0; fill: currentColor }
 	.card-view .buy:active { background: #f1eeee }
 	.card-view canvas { position: absolute; inset: 0; width: 100%; height: 100% }
