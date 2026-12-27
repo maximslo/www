@@ -374,6 +374,8 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 	/* The switch's tint, twice as strong: it looks fainter on shapes this small. */
 	.glass .live { color: rgb(40 50 70); opacity: 0.28 }
 	.glass .logo { fill: rgb(40 50 70); opacity: 0.28 }
+	.glass .bar .line { background: rgb(40 50 70 / 0.28) }
+	.glass .line .majority { color: rgb(40 50 70 / 0.28) }
 	.glass button:focus-visible { outline-offset: calc(-3 * var(--u)); border-radius: calc(32 * var(--u)) }
 
 	.glass .dem { color: #00558c }

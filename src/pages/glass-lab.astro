@@ -347,7 +347,7 @@ const TONES = [["dark", "Dark"], ["clear", "Clear, dimmed"], ["light", "Light"],
 	.lab canvas { position: absolute; inset: 0; width: 100%; height: 100% }
 
 	/* Ink and fills for each glass. */
-	/* The options, and LIVE and the T, are the same on all of them: number 0's. Its
+	/* The options, and LIVE, the T and the majority's mark, are the same on all of them: number 0's. Its
 	   tint is dark, so on dark glass it's as faint in white. */
 	body { --label: #fff; --tag: rgb(255 255 255 / .28); --ink: #fff; --quiet: rgb(255 255 255 / .62); --fill: rgb(255 255 255 / .2); --sunk: rgb(0 0 0 / .2); --hair: rgb(255 255 255 / .2); --on: #111; --d: #4ba6f7; --r: #ff665e }
 	body:is([data-tone="light"], [data-tone="now"]) { --tag: rgb(40 50 70 / .28) }
@@ -374,8 +374,8 @@ const TONES = [["dark", "Dark"], ["clear", "Clear, dimmed"], ["light", "Light"],
 	.lab .party { bottom: calc(100% + 6.5 * var(--u)); font-size: calc(34.5 * var(--u)); font-weight: 600 }
 	.lab .party.dem { left: 0; color: var(--d) }
 	.lab .party.rep { right: 0; color: var(--r) }
-	.lab .line { left: var(--half); top: 0; width: max(1px, calc(2 * var(--u))); height: calc(37 * var(--u)); background: var(--ink); transform: translateX(-50%); transition: left var(--move) }
-	.lab .majority { left: var(--half); top: calc(100% + 12.5 * var(--u)); transform: translateX(-50%); font-size: calc(27 * var(--u)); font-weight: 600; font-variant-numeric: tabular-nums; transition: left var(--move) }
+	.lab .line { left: var(--half); top: 0; width: max(1px, calc(2 * var(--u))); height: calc(37 * var(--u)); background: var(--tag); transform: translateX(-50%); transition: left var(--move) }
+	.lab .majority { color: var(--tag); left: var(--half); top: calc(100% + 12.5 * var(--u)); transform: translateX(-50%); font-size: calc(27 * var(--u)); font-weight: 600; font-variant-numeric: tabular-nums; transition: left var(--move) }
 
 	/* 1 to 6: the same card, six selections. */
 	.fill .pick { background: var(--fill) }
@@ -407,11 +407,7 @@ const TONES = [["dark", "Dark"], ["clear", "Clear, dimmed"], ["light", "Light"],
 	.bare .bar { top: calc(203 * var(--u)) }
 	/* On the bright photos its words are dark; only the switch follows the glass. */
 	body:not([data-bg="night"]) .bare .box { --tag: rgb(40 50 70 / .28); --d: #00558c; --r: #bb1a20 }
-	body:not([data-bg="night"]) .bare .majority { color: #10131a }
-	body:not([data-bg="night"]) .bare .line { background: #10131a }
 	body[data-bg="night"] .bare .box { --tag: rgb(255 255 255 / .28); --d: #4ba6f7; --r: #ff665e }
-	body[data-bg="night"] .bare .majority { color: #fff }
-	body[data-bg="night"] .bare .line { background: #fff }
 
 	/* 12: 8's switch, in the card with the same margin at both sides. */
 	.inside .box { --d: #3391e0; --r: #ee4a45 }
@@ -421,15 +417,13 @@ const TONES = [["dark", "Dark"], ["clear", "Clear, dimmed"], ["light", "Light"],
 	.inside button { touch-action: inherit }
 	.inside .pick { opacity: calc(1 - var(--lift, 0)) }
 	.inside [data-lifted] .pick { transition: none }
-	body[data-tone="now"] :is(.inside, .plain) .majority { color: #10131a }
-	body[data-tone="now"] :is(.inside, .plain) .line { background: #10131a }
 
 	/* 13: three flat buttons and white type, like Sonos's on the Lock Screen. */
 	.plain .tabs { left: calc(38 * var(--u)); width: calc(610 * var(--u)); gap: calc(12 * var(--u)) }
 	.plain button { border-radius: calc(38 * var(--u)); background: color-mix(in srgb, var(--fill) 55%, transparent) }
 	.plain .pick { width: calc((100% - 24 * var(--u)) / 3); background: var(--fill); transform: translateX(calc(var(--at) * (100% + 12 * var(--u)))) }
 	.plain .count:is(.dem, .rep) { color: var(--ink) }
-	.plain .party:is(.dem, .rep), .plain .majority { color: var(--quiet) }
+	.plain .party:is(.dem, .rep) { color: var(--quiet) }
 
 	/* 10: 371 by 160 points on a Lock Screen, 14 of margin; 2 units a point. */
 	.activity .box { left: calc(69 * var(--u)); top: calc(266 * var(--u)); width: calc(742 * var(--u)); height: calc(320 * var(--u)) }
