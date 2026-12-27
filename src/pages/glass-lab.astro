@@ -79,9 +79,13 @@ const TONES = [["dark", "Dark"], ["clear", "Clear, dimmed"], ["light", "Light"],
 		</header>
 
 		<main>
-			<figure>
+			<figure id="v0">
 				<div class="tile"><ElectionTools glass /></div>
 				<figcaption><b>0</b> <strong>On the site now</strong><span>Press or drag the switch: it lifts into a glass lens, then lies flat again. The controls above don't change this one.</span></figcaption>
+			</figure>
+			<figure id="v0b">
+				<div class="tile"><ElectionTools glass white /></div>
+				<figcaption><b>0b</b> <strong>On the site, white</strong><span>The same, with LIVE, the logo and the middle number and line in faded white. The controls don't change this one either.</span></figcaption>
 			</figure>
 			{
 				VARIATIONS.map(({ name, note, look, kind = "tabs", slabs }, n) => (

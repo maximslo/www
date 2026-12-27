@@ -9,11 +9,12 @@
  *
  * `glass` is the same box as a slab of liquid glass over blurred wildflowers.
  * The glass itself is in the picture (election-glass.jpg), its edges bending
- * the flowers behind it: Safari can't do that to a live page.
+ * the flowers behind it: Safari can't do that to a live page. `white` has its
+ * quiet parts (LIVE, the T, the majority's mark) in faded white, not grey.
  */
-const { glass = false } = Astro.props as { glass?: boolean };
-// Both can be on the page.
-const id = glass ? "election-glass" : "election";
+const { glass = false, white = false } = Astro.props as { glass?: boolean; white?: boolean };
+// They can all be on the page.
+const id = `election${glass ? "-glass" : ""}${white ? "-white" : ""}`;
 const CHAMBERS = [
 	{ id: "president", label: "President", total: 538, majority: 270, dem: 306, rep: 232 },
 	// 50, not 51: the vice president breaks ties.
@@ -37,7 +38,7 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 }));
 ---
 
-<div class:list={["tools", { glass }]} data-election-tools data-looks={JSON.stringify(looks)} style={looks[FIRST].style}>
+<div class:list={["tools", { glass, white }]} data-election-tools data-looks={JSON.stringify(looks)} style={looks[FIRST].style}>
 	{glass && <img class="scene" src="/images/election-glass.jpg" alt="" width="1760" height="1706" loading="lazy" decoding="async" draggable="false" />}
 	<div class="card">
 		<span class="live">LIVE</span>
@@ -376,10 +377,13 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 	.glass button,
 	.glass button[aria-selected="true"] { color: #fff }
 	/* The switch's tint, twice as strong: it looks fainter on shapes this small. */
-	.glass .live { color: rgb(40 50 70); opacity: 0.28 }
-	.glass .logo { fill: rgb(40 50 70); opacity: 0.28 }
-	.glass .bar .line { background: rgb(40 50 70 / 0.28) }
-	.glass .line .majority { color: rgb(40 50 70 / 0.28) }
+	.glass { --quiet: rgb(40 50 70); --faded: 0.28 }
+	.glass.white { --quiet: #fff; --faded: 0.7 }
+	.glass .live { color: var(--quiet); opacity: var(--faded) }
+	.glass .logo { fill: var(--quiet); opacity: var(--faded) }
+	/* The number is inside the line, so this fades both. */
+	.glass .bar .line { background: var(--quiet); opacity: var(--faded) }
+	.glass .line .majority { color: var(--quiet) }
 	.glass button:focus-visible { outline-offset: calc(-3 * var(--u)); border-radius: calc(32 * var(--u)) }
 
 	.glass .dem { color: #0068c4 }
