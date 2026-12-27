@@ -10,8 +10,7 @@ import ElectionTools from "./ElectionTools.astro";
 	<div class="version"><ElectionTools glass white /></div>
 	<div class="version"><ElectionTools flowers /></div>
 	<button type="button" aria-label="Version 1 of 2, show the other">
-		<span class="face glass" aria-hidden="true"><span>v1</span></span>
-		<span class="face" aria-hidden="true"><span>v2</span></span>
+		<span class="face" aria-hidden="true"><span>v1</span></span>
 	</button>
 </div>
 
@@ -21,6 +20,7 @@ import ElectionTools from "./ElectionTools.astro";
 		const flip = versions.querySelector<HTMLButtonElement>(":scope > button")!;
 		flip.addEventListener("click", () => {
 			const second = versions.toggleAttribute("data-second");
+			flip.querySelector(".face span")!.textContent = second ? "v2" : "v1";
 			flip.setAttribute("aria-label", `Version ${second ? 2 : 1} of 2, show the other`);
 		});
 		// What's picked in one is picked in the other.
@@ -51,8 +51,8 @@ import ElectionTools from "./ElectionTools.astro";
 	[data-second] .version:nth-child(1) { visibility: hidden; transition-delay: 0s, 250ms }
 
 	/* The chat's new chat button (AskMe's .ask-new), in the opposite corner: as
-	   big, and as far in. In the tile's units, 880 across, because the glass
-	   one's face is a cut of the picture right where it sits. */
+	   big, and as far in. In the tile's units, 880 across, because its
+	   glass is a cut of the picture right where it sits. */
 	.versions { container-type: inline-size }
 
 	button {
@@ -83,24 +83,13 @@ import ElectionTools from "./ElectionTools.astro";
 		display: grid;
 		place-items: center;
 		border-radius: 50%;
-		background: rgb(255 255 255 / 0.85);
-		box-shadow: 0 0 32px rgb(0 0 0 / 0.12), inset 0 0 3px 1px #fff;
+		background: url(/images/election-bead.jpg) center / 100% 100%;
+		box-shadow: 0 4px 14px rgb(20 30 40 / 0.14);
 		font-size: 15px;
 		font-weight: 500;
 		line-height: 1;
-		color: #000;
-		opacity: 0;
-		transition: opacity 250ms ease;
-	}
-
-	.face.glass {
-		background: url(/images/election-bead.jpg) center / 100% 100%;
-		box-shadow: 0 4px 14px rgb(20 30 40 / 0.14);
 		color: #fff;
-		opacity: 1;
 	}
-	[data-second] .face { opacity: 1 }
-	[data-second] .face.glass { opacity: 0 }
 
 	.face span { transition: transform 200ms ease-out }
 	button:active .face span { transform: scale(0.9) }
@@ -110,10 +99,10 @@ import ElectionTools from "./ElectionTools.astro";
 	/* As big on phones, where the tile is smaller. */
 	@media (width <= 768px) {
 		button { --size: calc(88.5 * var(--u)); left: calc(62 * var(--u)); bottom: calc(62 * var(--u)) }
-		.face.glass { background-image: url(/images/election-bead-phone.jpg) }
+		.face { background-image: url(/images/election-bead-phone.jpg) }
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.version, .face, .face span { transition: none }
+		.version, .face span { transition: none }
 	}
 </style>
