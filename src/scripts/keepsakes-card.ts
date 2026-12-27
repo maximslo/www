@@ -2,7 +2,8 @@
  * Click something in the Keepsakes mock's carousel and it lifts out and grows
  * in the middle of the tile while everything else in there fades. Click again,
  * or Esc, and it goes back to its place. With `buy`, there's a back arrow too,
- * and a Buy with Apple Pay button under the item, which doesn't do anything yet.
+ * and Apple's own Buy with Apple Pay button under the item, which doesn't do
+ * anything yet.
  *
  * The mock's own files are big enough for that. Three aren't a file of their
  * own in there but drawn from a few parts, so they have one here, rendered from
@@ -47,15 +48,23 @@ const STYLE = `
 	.card-view .back::after { inset: -8px; border-radius: 50% }
 	.card-view .back:active { background: rgb(255 255 255 / .8) }
 	.card-view .back svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round }
-	.card-view .buy { left: 22.5vw; top: 80.4vh; width: 55vw; height: 10.6vh; display: flex; align-items: center; justify-content: center; border-radius: 99px; background: #fff; font: 500 5.3vw/1 -apple-system, "SF Pro Display", "SF Pro", Geist, system-ui, sans-serif; letter-spacing: -.01em; white-space: pre }
+	.card-view .buy { position: absolute; left: 22.5vw; top: 80.4vh; width: 55vw; height: 10.6vh; cursor: pointer }
+	.card-view apple-pay-button { display: block; --apple-pay-button-width: 55vw; --apple-pay-button-height: 10.6vh; --apple-pay-button-border-radius: 99px; --apple-pay-button-padding: 0px; --apple-pay-button-box-sizing: border-box }
+	.card-view button.buy { display: flex; align-items: center; justify-content: center; border-radius: 99px; background: #fff; font: 500 5.3vw/1 -apple-system, "SF Pro Display", "SF Pro", Geist, system-ui, sans-serif; letter-spacing: -.01em; white-space: pre }
 	.card-view .buy svg { width: .86em; height: 1.05em; margin: -.14em .06em 0 0; fill: currentColor }
-	.card-view .buy:active { background: #f1eeee }
+	.card-view button.buy:active { background: #f1eeee }
 	.card-view canvas { position: absolute; inset: 0; width: 100%; height: 100% }
 	.card-view canvas + canvas { animation: card-sharpens 200ms }
 	@keyframes card-sharpens { from { opacity: 0 } }`;
 
-const BUTTONS = `
-	<button type="button" class="back" aria-label="Back"><svg viewBox="0 0 107 107" aria-hidden="true"><path d="M61 34 41 53.5 61 73"/></svg></button>
+// Apple's button, for any site to use. Loaded in the mock's page, where
+// it's shown.
+const APPLE_PAY = "https://applepay.cdn-apple.com/jsapi/1.latest/apple-pay-sdk.js";
+const APPLE_BUTTON = `<apple-pay-button class="buy" buttonstyle="white" type="buy" locale="en-US"></apple-pay-button>`;
+const BACK = `
+	<button type="button" class="back" aria-label="Back"><svg viewBox="0 0 107 107" aria-hidden="true"><path d="M61 34 41 53.5 61 73"/></svg></button>`;
+// Until Apple's gets here, or if it doesn't.
+const DRAWN_BUTTON = `
 	<button type="button" class="buy" aria-label="Buy with Apple Pay">Buy with <svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Pay</button>`;
 
 type Picture = { file: HTMLImageElement; loaded: boolean; load: () => Promise<void> };
@@ -107,6 +116,13 @@ export function enlargeItems(page: Document, carousel: HTMLElement, fades: Eleme
 		card.append(canvas);
 	};
 	const loadAll = async () => {
+		if (buy) {
+			const script = page.createElement("script");
+			script.src = APPLE_PAY;
+			script.crossOrigin = "anonymous";
+			script.async = true;
+			page.head.append(script);
+		}
 		// One that fails gets another go when it's clicked.
 		for (const picture of pictures.values()) await picture.load().catch(() => {});
 	};
@@ -174,11 +190,14 @@ export function enlargeItems(page: Document, carousel: HTMLElement, fades: Eleme
 		page.body.append(view);
 		paint(card, large.loaded ? large.file : shown!);
 		if (buy) {
-			view.insertAdjacentHTML("beforeend", BUTTONS);
+			const apple = !!page.defaultView!.customElements.get("apple-pay-button");
+			view.insertAdjacentHTML("beforeend", BACK + (apple ? APPLE_BUTTON : DRAWN_BUTTON));
+			// Apple's hides itself where there's no Apple Pay. Here it's for show.
+			for (const name of ["hidden", "aria-hidden", "disabled"]) view.querySelector(".buy")!.removeAttribute(name);
 			// Back goes on to the view, which closes on any click but this one.
 			view.querySelector(".buy")!.addEventListener("click", (event) => event.stopPropagation());
 			if (!still.matches) {
-				for (const button of view.querySelectorAll("button")) {
+				for (const button of view.querySelectorAll(".back, .buy")) {
 					button.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 180, easing: "ease", fill: "backwards" });
 				}
 			}
@@ -210,7 +229,7 @@ export function enlargeItems(page: Document, carousel: HTMLElement, fades: Eleme
 				item.style.opacity = "0";
 			}
 		}
-		for (const button of view.querySelectorAll("button")) {
+		for (const button of view.querySelectorAll(".back, .buy")) {
 			const { opacity } = getComputedStyle(button);
 			button.getAnimations().forEach((animation) => animation.cancel());
 			button.animate([{ opacity }, { opacity: 0 }], { duration: still.matches ? 0 : 140, easing: "ease", fill: "forwards" });
@@ -257,7 +276,7 @@ export function enlargeItems(page: Document, carousel: HTMLElement, fades: Eleme
 	page.addEventListener("keydown", (event) => {
 		if (view) {
 			// A button's own keys.
-			if (event.key !== "Escape" && (event.target as Element).closest("button")) return;
+			if (event.key !== "Escape" && (event.target as Element).closest(".back, .buy")) return;
 			if (["Escape", "Enter", " "].includes(event.key)) {
 				event.preventDefault();
 				close();
