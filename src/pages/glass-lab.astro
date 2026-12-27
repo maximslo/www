@@ -1,0 +1,422 @@
+---
+/**
+ * A page for trying out the glass election box: one set of numbers, a dozen
+ * ways to do the selector. Not linked from anywhere, and kept from search.
+ *
+ * The rule being tested is Apple's (WWDC25, "Meet Liquid Glass"): never glass
+ * on glass. What sits on the glass is a fill, as if part of the same sheet.
+ *
+ * The glass is drawn by a shader, so the background and the glass can change.
+ */
+import ElectionTools from "../components/ElectionTools.astro";
+
+const CHAMBERS = [
+	{ label: "President", total: 538, majority: 270, dem: 306, rep: 232 },
+	{ label: "Senate", total: 100, majority: 50, dem: 35, rep: 46 },
+	{ label: "House", total: 435, majority: 218, dem: 192, rep: 199 },
+];
+const T = "M21.272 14.815h-.098a7.63 7.63 0 0 1-4.363 4.483v-4.483l2.444-2.182l-2.444-2.182V7.397a3.917 3.917 0 0 0 3.927-3.84c0-2.629-2.509-3.556-3.927-3.556a4.3 4.3 0 0 0-1.091.12v.131h.556A1.473 1.473 0 0 1 18 1.583a1.43 1.43 0 0 1-1.488 1.367l-.061-.004c-2.444 0-5.323-1.985-8.454-1.985a4.484 4.484 0 0 0-4.713 4.178A3.12 3.12 0 0 0 5.76 8.346v-.12a1.48 1.48 0 0 1-.676-1.364a1.844 1.844 0 0 1 1.973-1.705l.034.004c2.629 0 6.872 2.182 9.501 2.182h.098v3.142l-2.444 2.182l2.444 2.182v4.549a9.4 9.4 0 0 1-3.033.469a6.75 6.75 0 0 1-4.614-1.516l4.429-1.985V7.451l-6.196 2.727a6.55 6.55 0 0 1 3.589-3.905v-.098c-4.516 1.004-8.138 4.243-8.138 8.705c0 5.193 4.025 9.12 9.818 9.12c6.011 0 8.727-4.363 8.727-8.814zM8.858 18.186a6.87 6.87 0 0 1-2.007-5.16a8.2 8.2 0 0 1 .371-2.596l2.051-.938v8.476z";
+
+// Slabs of glass, in the tile's 880 by 853: x, y, width, height, corner, exponent.
+const CARD = [99.5, 236.5, 686, 360, 180, 5];
+type Kind = "tabs" | "cycle";
+const VARIATIONS: { name: string; note: string; look: string; kind?: Kind; slabs: number[][] }[] = [
+	{ name: "Soft fill", note: "No track. The selected option is a faint flat patch on the same sheet: Apple's way.", look: "fill", slabs: [CARD] },
+	{ name: "Solid pill", note: "One solid pill, no track. The clearest to read.", look: "solid", slabs: [CARD] },
+	{ name: "Outline", note: "Only a thin line around the selected option.", look: "outline", slabs: [CARD] },
+	{ name: "Just type", note: "No shapes at all: bright and bold, or dim.", look: "type", slabs: [CARD] },
+	{ name: "Underline", note: "A short bar slides under the selected option.", look: "underline", slabs: [CARD] },
+	{ name: "Darker patch", note: "A flat track with a darker selection, as in your Command / Inbox picture.", look: "dark", slabs: [CARD] },
+	{ name: "Built into the card", note: "The options are the card's bottom edge, split by hairlines.", look: "band", slabs: [CARD] },
+	{ name: "Switch below", note: "Two separate pieces of glass, side by side, never stacked.", look: "below", slabs: [[99.5, 206, 686, 290, 145, 5], [152, 520, 581, 92, 46, 2]] },
+	{ name: "Only the switch is glass", note: "No card. The numbers sit on the photo.", look: "bare", slabs: [[142.5, 548, 595, 92, 46, 2]] },
+	{ name: "Live Activity", note: "Lock Screen proportions and margins. No selector: tap the card for the next one.", look: "activity", kind: "cycle", slabs: [[69, 266, 742, 320, 88, 3]] },
+	{ name: "The title is the switch", note: "The chamber's name is the heading. Tap it for the next one.", look: "title", kind: "cycle", slabs: [CARD] },
+];
+
+// A squircle as a polygon: width, height, corner, exponent.
+const squircle = (w: number, h: number, corner: number[], n: number) => {
+	const quarter = Array.from({ length: 33 }, (_, i) => [Math.sin, Math.cos].map((f, side) => corner[side] * (1 - f((Math.PI / 2) * (i / 32)) ** (2 / n))));
+	const back = [...quarter].reverse();
+	const points = [...quarter.map(([x, y]) => [w - x, y]), ...back.map(([x, y]) => [w - x, h - y]), ...quarter.map(([x, y]) => [x, h - y]), ...back];
+	return `polygon(${points.map(([x, y]) => `${((x / w) * 100).toFixed(2)}% ${((y / h) * 100).toFixed(2)}%`).join(",")})`;
+};
+// The card's, for the one whose options run to its edge, and the site's tiles'.
+const outline = squircle(686, 360, [180, 180], 5);
+const tile = squircle(880, 853, [440, 426.5], 6.4);
+
+const BACKGROUNDS = [["flowers-soft", "Soft flowers"], ["flowers-sharp", "Sharp flowers"], ["night", "Night"]];
+const TONES = [["dark", "Dark"], ["clear", "Clear, dimmed"], ["light", "Light"], ["now", "Like the site"]];
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="robots" content="noindex, nofollow" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<title>Glass lab</title>
+	</head>
+	<body>
+		<header>
+			<form id="controls">
+				<fieldset>
+					<legend>Background</legend>
+					{BACKGROUNDS.map(([value, label], i) => <label><input type="radio" name="bg" value={value} checked={i === 0} /><span>{label}</span></label>)}
+				</fieldset>
+				<fieldset>
+					<legend>Glass</legend>
+					{TONES.map(([value, label], i) => <label><input type="radio" name="tone" value={value} checked={i === 0} /><span>{label}</span></label>)}
+				</fieldset>
+				<label class="slide">Frost <input type="range" name="frost" min="0" max="40" step="1" /></label>
+				<label class="slide">Tint <input type="range" name="tint" min="0" max="90" step="1" /></label>
+			</form>
+		</header>
+
+		<main>
+			<figure>
+				<div class="tile"><ElectionTools glass /></div>
+				<figcaption><b>0</b> <strong>On the site now</strong><span>For comparison. A glass selection in a tinted track on a glass card. The controls don't change this one.</span></figcaption>
+			</figure>
+			{
+				VARIATIONS.map(({ name, note, look, kind = "tabs", slabs }, n) => (
+					<figure>
+						<div class={`tile lab ${look}`} data-slabs={JSON.stringify(slabs)} data-kind={kind}>
+							<canvas aria-hidden="true" />
+							<div class="box">
+								<span class="live">LIVE</span>
+								<svg class="logo" viewBox="2.727 0 18.545 24" aria-hidden="true"><path d={T} /></svg>
+								{kind === "tabs" ? (
+									<div class="tabs" role="group" aria-label={`Chamber, ${name}`}>
+										<span class="pick" aria-hidden="true" />
+										{CHAMBERS.map(({ label }, i) => <button type="button" aria-pressed={String(i === 1)}>{label}</button>)}
+									</div>
+								) : (
+									<button type="button" class="next"><span class="chamber">Senate</span><i class="chevrons" aria-hidden="true" /></button>
+								)}
+								<div class="bar">
+									<b class="count dem">35</b><span class="party dem">Dem.</span>
+									<span class="party rep">Rep.</span><b class="count rep">46</b>
+									<i class="share dem" /><i class="share rep" />
+									<i class="line" /><span class="majority">50</span>
+								</div>
+								{look === "activity" && <span class="dots" aria-hidden="true"><i /><i /><i /></span>}
+							</div>
+						</div>
+						<figcaption><b>{n + 1}</b> <strong>{name}</strong><span>{note}</span></figcaption>
+					</figure>
+				))
+			}
+		</main>
+		<p id="broken" hidden>This browser can't draw the glass (it needs WebGL 2).</p>
+	</body>
+</html>
+
+<script is:inline define:vars={{ CHAMBERS }}>window.CHAMBERS = CHAMBERS;</script>
+<script>
+	type Chamber = { label: string; total: number; majority: number; dem: number; rep: number };
+	const CHAMBERS = (window as unknown as { CHAMBERS: Chamber[] }).CHAMBERS;
+	const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+	const tiles = [...document.querySelectorAll<HTMLElement>(".lab")];
+
+	/* The numbers. */
+	for (const tile of tiles) {
+		const counts = [...tile.querySelectorAll<HTMLElement>(".count")];
+		const buttons = [...tile.querySelectorAll<HTMLElement>(".tabs button")];
+		const next = tile.querySelector<HTMLElement>(".next");
+		let at = 1, frame = 0;
+		const pick = (index: number, first = false) => {
+			at = index;
+			const { label, total, majority, dem, rep } = CHAMBERS[index];
+			const style = tile.style;
+			style.setProperty("--at", String(index));
+			style.setProperty("--dem", `${(dem / total) * 100}%`);
+			style.setProperty("--rep", `${(rep / total) * 100}%`);
+			style.setProperty("--half", `${(majority / total) * 100}%`);
+			style.setProperty("--give", dem > 99 ? "20" : "0");
+			buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+			tile.querySelectorAll(".dots i").forEach((dot, i) => dot.classList.toggle("on", i === index));
+			tile.querySelector(".majority")!.textContent = String(majority);
+			if (next) {
+				tile.querySelector(".chamber")!.textContent = label;
+				next.setAttribute("aria-label", `${label}. Show ${CHAMBERS[(index + 1) % 3].label}`);
+			}
+			cancelAnimationFrame(frame);
+			const from = counts.map((count) => Number(count.textContent));
+			const start = performance.now();
+			const step = () => {
+				const time = first || still.matches ? 1 : Math.min((performance.now() - start) / 600, 1);
+				const done = 1 - (1 - time) ** 3;
+				[dem, rep].forEach((to, i) => (counts[i].textContent = String(Math.round(from[i] + (to - from[i]) * done))));
+				if (time < 1) frame = requestAnimationFrame(step);
+			};
+			step();
+		};
+		buttons.forEach((button, i) => button.addEventListener("click", () => pick(i)));
+		next?.addEventListener("click", () => pick((at + 1) % 3));
+		pick(1, true);
+	}
+
+	/* The glass: one shader, drawn once per tile and copied into it. */
+	const TONES: Record<string, { frost: number; tint: number; color: number[]; rich: number }> = {
+		dark: { frost: 16, tint: 60, color: [0.05, 0.07, 0.12], rich: 1.05 },
+		// Apple's guideline: clear glass over something bright, dimmed by 35%.
+		clear: { frost: 2, tint: 35, color: [0, 0, 0], rich: 1.3 },
+		light: { frost: 16, tint: 56, color: [1, 1, 1], rich: 1.5 },
+		now: { frost: 1, tint: 22, color: [1, 1, 1], rich: 1.5 },
+	};
+	const shader = `#version 300 es
+	precision highp float;
+	uniform sampler2D photo; uniform vec4 rects[2]; uniform vec2 corners[2]; uniform int slabs;
+	uniform float scale, frost, tint, rich, bendy; uniform vec3 color; uniform vec2 size;
+	out vec4 result;
+	const vec2 TILE = vec2(880., 853.);
+	vec3 shot(vec2 p, float lod) { return textureLod(photo, p / TILE, lod).rgb; }
+	// How far outside a squircle p is (negative: inside), and which way is out.
+	vec3 edge(vec2 p, vec4 r, vec2 c) {
+		vec2 half_ = r.zw / 2., v = p - r.xy - half_;
+		vec2 q = max(abs(v) - half_ + c.x, 0.) / c.x + 1e-5;
+		float f = pow(pow(q.x, c.y) + pow(q.y, c.y), 1. / c.y);
+		vec2 g = pow(q, vec2(c.y - 1.)) * pow(f, 1. - c.y);
+		return vec3((f - 1.) * c.x / max(length(g), .3), sign(v) * normalize(g + 1e-6));
+	}
+	void main() {
+		vec2 p = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / scale;
+		vec3 o = shot(p, 0.);
+		for (int i = 0; i < slabs; i++) {
+			vec4 r = rects[i]; vec2 c = corners[i];
+			float under = edge(p - vec2(0., 14.), r, c).x;
+			o = mix(o, vec3(.10, .14, .20), .22 * (1. - smoothstep(-24., 42., under)));
+			vec3 e = edge(p, r, c); float d = e.x; vec2 n = e.yz;
+			if (d > 1.) continue;
+			float small = min(1., r.w / 300.);
+			float t = clamp(-d / (mix(46., 78., bendy) * small), 0., 1.), bend = 1. - sqrt(1. - (1. - t) * (1. - t) + 1e-6);
+			vec3 g = vec3(0.); float texel = float(textureSize(photo, 0).x) / 880.;
+			float lod = max(0., log2(max(frost * texel / 3., 1.)));
+			for (int k = 0; k < 28; k++) {
+				float a = float(k) * 2.39996, s = sqrt((float(k) + .5) / 28.) * frost;
+				vec2 jig = vec2(cos(a), sin(a)) * s;
+				for (int ch = 0; ch < 3; ch++) g[ch] += shot(p + jig - n * mix(70., 330., bendy) * small * bend * (.94 + .06 * float(ch)), lod)[ch];
+			}
+			g /= 28.; float grey = dot(g, vec3(.33)); g = clamp(grey + (g - grey) * rich, 0., 1.);
+			g = mix(g, color, tint);
+			// Lit from the top left, and through to the bottom right.
+			float lit = dot(n, vec2(-.55, -.84));
+			float rim = exp(-pow((-d - 1.3) / 1., 2.)) * (.22 + .6 * pow(abs(lit), 1.5));
+			float glow = exp(min(d, 0.) / 9.) * (.03 + .2 * pow(max(lit, 0.), 2.) + .12 * pow(max(-lit, 0.), 2.));
+			g = mix(g, vec3(1.), clamp(rim + glow, 0., 1.));
+			o = mix(o, g, clamp(.5 - d * scale, 0., 1.));
+		}
+		o += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 160.;
+		result = vec4(o, 1.);
+	}`;
+	const surface = document.createElement("canvas");
+	const gl = surface.getContext("webgl2", { preserveDrawingBuffer: true });
+	const form = document.querySelector<HTMLFormElement>("#controls")!;
+	const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+
+	if (!gl) document.querySelector<HTMLElement>("#broken")!.hidden = false;
+	else {
+		const program = gl.createProgram()!;
+		for (const [type, source] of [[gl.VERTEX_SHADER, "#version 300 es\nvoid main() { gl_Position = vec4(vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.), 0., 1.); }"], [gl.FRAGMENT_SHADER, shader]] as const) {
+			const part = gl.createShader(type)!;
+			gl.shaderSource(part, source);
+			gl.compileShader(part);
+			if (!gl.getShaderParameter(part, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(part));
+			gl.attachShader(program, part);
+		}
+		gl.linkProgram(program);
+		gl.useProgram(program);
+		const at = (name: string) => gl.getUniformLocation(program, name);
+
+		const photos = new Map<string, Promise<WebGLTexture>>();
+		const photo = (name: string) => {
+			if (!photos.has(name)) photos.set(name, (async () => {
+				const image = new Image();
+				image.src = `/lab/${name}.jpg`;
+				await image.decode();
+				const texture = gl.createTexture()!;
+				gl.bindTexture(gl.TEXTURE_2D, texture);
+				gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+				gl.generateMipmap(gl.TEXTURE_2D);
+				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT);
+				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
+				return texture;
+			})());
+			return photos.get(name)!;
+		};
+
+		const draw = async () => {
+			const bg = new FormData(form).get("bg") as string, name = new FormData(form).get("tone") as string;
+			const texture = await photo(bg);
+			// Something else was picked while the photo loaded.
+			if (bg !== new FormData(form).get("bg")) return;
+			const tone = TONES[name];
+			document.body.dataset.tone = name;
+			document.body.dataset.bg = bg;
+			gl.bindTexture(gl.TEXTURE_2D, texture);
+			gl.uniform1f(at("frost"), Math.max(Number(field("frost").value), 0.5));
+			gl.uniform1f(at("tint"), Number(field("tint").value) / 100);
+			gl.uniform1f(at("rich"), tone.rich);
+			// Anything with detail in it folds over on itself if it's bent as far.
+			gl.uniform1f(at("bendy"), bg === "flowers-soft" ? 1 : 0);
+			gl.uniform3fv(at("color"), tone.color);
+			for (const tile of tiles) {
+				const canvas = tile.querySelector("canvas")!, slabs: number[][] = JSON.parse(tile.dataset.slabs!);
+				const width = Math.round(tile.clientWidth * Math.min(devicePixelRatio, 2)), height = Math.round((width * 853) / 880);
+				if (surface.width !== width || surface.height !== height) [surface.width, surface.height] = [width, height];
+				if (canvas.width !== width || canvas.height !== height) [canvas.width, canvas.height] = [width, height];
+				gl.viewport(0, 0, width, height);
+				gl.uniform1f(at("scale"), width / 880);
+				gl.uniform2f(at("size"), width, height);
+				gl.uniform1i(at("slabs"), slabs.length);
+				gl.uniform4fv(at("rects"), [...slabs, slabs[0]].slice(0, 2).flatMap((slab) => slab.slice(0, 4)));
+				gl.uniform2fv(at("corners"), [...slabs, slabs[0]].slice(0, 2).flatMap((slab) => slab.slice(4)));
+				gl.drawArrays(gl.TRIANGLES, 0, 3);
+				canvas.getContext("2d")!.drawImage(surface, 0, 0);
+			}
+			document.body.dataset.drawn = `${bg} ${name}`;
+		};
+		let queued = 0;
+		const redraw = () => {
+			cancelAnimationFrame(queued);
+			queued = requestAnimationFrame(draw);
+		};
+
+		/* What's picked is in the address, so a link brings it back. */
+		const reset = () => {
+			const tone = TONES[new FormData(form).get("tone") as string];
+			field("frost").value = String(tone.frost);
+			field("tint").value = String(tone.tint);
+		};
+		const saved = new URLSearchParams(location.search);
+		for (const name of ["bg", "tone"]) {
+			const input = [...form.querySelectorAll<HTMLInputElement>(`[name=${name}]`)].find((option) => option.value === saved.get(name));
+			if (input) input.checked = true;
+		}
+		reset();
+		for (const name of ["frost", "tint"]) if (saved.has(name)) field(name).value = saved.get(name)!;
+		form.addEventListener("input", (event) => {
+			if ((event.target as HTMLInputElement).name === "tone") reset();
+			history.replaceState(null, "", `?${new URLSearchParams(new FormData(form) as unknown as Record<string, string>)}`);
+			redraw();
+		});
+		form.addEventListener("submit", (event) => event.preventDefault());
+		new ResizeObserver(redraw).observe(document.querySelector("main")!);
+	}
+</script>
+
+<style define:vars={{ outline, tile }} is:global>
+	@font-face { font-family: "Tools Geist"; font-weight: 500; font-display: swap; src: url(/fonts/geist-500.woff2) format("woff2") }
+
+	* { box-sizing: border-box }
+	body { margin: 0; background: #fff; color: #111; font: 500 14px/1.4 "Tools Geist", system-ui, sans-serif; -webkit-font-smoothing: antialiased }
+	header { position: sticky; top: 0; z-index: 2; padding: 12px 24px; background: #fff; border-bottom: 1px solid #ececec }
+	form { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center }
+	fieldset { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; margin: 0; padding: 0; border: 0 }
+	legend { float: left; margin-right: 8px; padding: 0; color: #777 }
+	fieldset input { position: absolute; opacity: 0 }
+	fieldset span { display: block; padding: 6px 11px; border-radius: 99px; cursor: pointer }
+	fieldset input:checked + span { background: #111; color: #fff }
+	fieldset input:focus-visible + span { outline: 2px solid #3a85fc; outline-offset: 2px }
+	.slide { display: flex; gap: 8px; align-items: center; color: #777 }
+	.slide input { width: 110px; accent-color: #111 }
+	main { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 36px 28px; max-width: 1480px; margin: 0 auto; padding: 28px 24px 80px }
+	figure { margin: 0 }
+	figcaption { padding: 12px 6px 0 }
+	figcaption b { display: inline-block; min-width: 22px; margin-right: 4px; padding: 0 6px; border-radius: 99px; background: #111; color: #fff; font-size: 12px; line-height: 20px; text-align: center }
+	figcaption strong { font-weight: 600 }
+	figcaption span { display: block; margin-top: 3px; color: #777 }
+	#broken { padding: 0 24px }
+
+	.tile { position: relative; overflow: hidden; aspect-ratio: 880 / 853; clip-path: var(--tile); container-type: inline-size; line-height: 1; user-select: none; -webkit-user-select: none }
+	.lab canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+
+	/* Ink and fills for each glass. */
+	body { --ink: #fff; --quiet: rgb(255 255 255 / .62); --fill: rgb(255 255 255 / .2); --sunk: rgb(0 0 0 / .2); --hair: rgb(255 255 255 / .2); --on: #111; --d: #7cc0ff; --r: #ff8a84; --ds: #2b8be0; --rs: #e5484d }
+	body[data-tone="light"] { --ink: #10131a; --quiet: rgb(16 19 26 / .62); --fill: rgb(16 19 26 / .1); --sunk: rgb(16 19 26 / .08); --hair: rgb(16 19 26 / .14); --on: #fff; --d: #00558c; --r: #b3151c; --ds: #00669f; --rs: #c8232a }
+	body[data-tone="now"] { --quiet: rgb(255 255 255 / .8); --fill: rgb(255 255 255 / .34); --d: #00558c; --r: #bb1a20; --ds: #00558c; --rs: #bb1a20 }
+
+	.box { --u: calc(100cqw / 880); --move: 480ms cubic-bezier(.3, .9, .3, 1); position: absolute; left: calc(99.5 * var(--u)); top: calc(236.5 * var(--u)); width: calc(686 * var(--u)); height: calc(360 * var(--u)); color: var(--ink); font-family: Franklin, "Helvetica Neue", Helvetica, Arial, sans-serif }
+	.box > *, .bar > *, .pick { position: absolute }
+	.box .live { left: calc(50 * var(--u)); top: calc(36.5 * var(--u)); font-size: calc(26.5 * var(--u)); font-weight: 800; letter-spacing: .035em }
+	.box .logo { left: calc(606 * var(--u)); top: calc(36 * var(--u)); width: calc(26 * var(--u)); fill: currentColor; overflow: visible }
+
+	.lab .tabs { left: calc(45 * var(--u)); top: calc(104 * var(--u)); width: calc(596 * var(--u)); height: calc(76 * var(--u)); display: grid; grid-template-columns: repeat(3, 1fr) }
+	.lab .pick { inset-block: 0; left: 0; width: calc(100% / 3); border-radius: calc(38 * var(--u)); transform: translateX(calc(var(--at) * 100%)); transition: transform var(--move) }
+	.lab button { position: relative; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); font: 500 calc(29.3 * var(--u)) / 1 "Tools Geist", system-ui, sans-serif; letter-spacing: -.02em; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: color 200ms, opacity 200ms }
+	.lab button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: calc(38 * var(--u)) }
+
+	.lab .bar { left: calc((153.5 + var(--give)) * var(--u)); right: calc((158.5 + var(--give)) * var(--u)); top: calc(258 * var(--u)); height: calc(29.5 * var(--u)); border-radius: calc(15 * var(--u)); background: var(--fill); transition: left var(--move), right var(--move) }
+	.lab .share { inset-block: 0; transition: width var(--move) }
+	.lab .share.dem { left: 0; width: var(--dem); background: var(--ds); border-radius: calc(15 * var(--u)) 0 0 calc(15 * var(--u)) }
+	.lab .share.rep { right: 0; width: var(--rep); background: var(--rs); border-radius: 0 calc(15 * var(--u)) calc(15 * var(--u)) 0 }
+	.lab .count { bottom: calc(-11.5 * var(--u)); font-size: calc(69.5 * var(--u)); font-weight: 700; font-variant-numeric: tabular-nums }
+	.lab .count.dem { right: calc(100% + 13 * var(--u)); color: var(--d) }
+	.lab .count.rep { left: calc(100% + 13 * var(--u)); color: var(--r) }
+	.lab .party { bottom: calc(100% + 6.5 * var(--u)); font-size: calc(34.5 * var(--u)); font-weight: 600 }
+	.lab .party.dem { left: 0; color: var(--d) }
+	.lab .party.rep { right: 0; color: var(--r) }
+	.lab .line { left: var(--half); top: 0; width: max(1px, calc(2 * var(--u))); height: calc(37 * var(--u)); background: var(--ink); transform: translateX(-50%); transition: left var(--move) }
+	.lab .majority { left: var(--half); top: calc(100% + 12.5 * var(--u)); transform: translateX(-50%); font-size: calc(27 * var(--u)); font-weight: 600; font-variant-numeric: tabular-nums; transition: left var(--move) }
+
+	/* 1 to 6: the same card, six selections. */
+	.fill .pick { background: var(--fill) }
+	.solid .pick { background: var(--ink) }
+	.solid button[aria-pressed="true"] { color: var(--on) }
+	.outline .pick { border: max(1px, calc(2 * var(--u))) solid var(--ink); opacity: .8 }
+	.type button, .underline button { color: var(--quiet) }
+	.type button[aria-pressed="true"], .underline button[aria-pressed="true"] { color: var(--ink); font-weight: 600 }
+	.type .pick { display: none }
+	.type button { font-size: calc(33 * var(--u)) }
+	.underline .pick { inset-block: auto 0; height: calc(5 * var(--u)); background: linear-gradient(var(--ink), var(--ink)) center / 34% 100% no-repeat; border-radius: 0 }
+	.dark .tabs { border-radius: calc(38 * var(--u)); background: var(--fill) }
+	.dark .pick { background: var(--sunk); inset-block: calc(5 * var(--u)); left: calc(5 * var(--u)); width: calc((100% - 10 * var(--u)) / 3) }
+	body[data-tone="light"] .dark .pick { background: rgb(16 19 26 / .16) }
+
+	/* 7: the options are the card's bottom edge. */
+	.band .box { clip-path: var(--outline) }
+	.band .tabs { left: 0; top: auto; bottom: 0; width: 100%; height: calc(104 * var(--u)); border-top: max(1px, calc(1.5 * var(--u))) solid var(--hair) }
+	.band .pick { border-radius: 0; background: var(--fill) }
+	.band button + button { border-left: max(1px, calc(1.5 * var(--u))) solid var(--hair) }
+	.band .bar { top: calc(150 * var(--u)) }
+
+	/* 8 and 9: the switch is its own piece of glass. */
+	.below .box { top: calc(206 * var(--u)); height: calc(406 * var(--u)) }
+	.below .bar { top: calc(174 * var(--u)) }
+	.below .tabs { left: calc(60.5 * var(--u)); top: calc(322 * var(--u)); width: calc(565 * var(--u)) }
+	.bare .tabs { left: calc(51 * var(--u)); top: calc(319.5 * var(--u)); width: calc(579 * var(--u)) }
+	.below .pick, .bare .pick { background: var(--fill) }
+	.bare .box { top: calc(236.5 * var(--u)) }
+	.bare .bar { top: calc(190 * var(--u)) }
+	/* On the bright photos its words are dark; only the switch follows the glass. */
+	body:not([data-bg="night"]) .bare .box { --d: #004a7c; --r: #a50f16; --ds: #00669f; --rs: #c8232a }
+	body:not([data-bg="night"]) .bare :is(.live, .logo, .majority) { color: #10131a }
+	body:not([data-bg="night"]) .bare .line { background: #10131a }
+	body[data-bg="night"] .bare .box { --d: #7cc0ff; --r: #ff8a84 }
+	body[data-bg="night"] .bare :is(.live, .logo, .majority) { color: #fff }
+	body[data-bg="night"] .bare .line { background: #fff }
+	.bare .live, .bare .logo { top: calc(20 * var(--u)) }
+
+	/* 10: 371 by 160 points on a Lock Screen, 14 of margin; 2 units a point. */
+	.activity .box { left: calc(69 * var(--u)); top: calc(266 * var(--u)); width: calc(742 * var(--u)); height: calc(320 * var(--u)) }
+	.activity .next { position: absolute; inset: 0; border-radius: calc(80 * var(--u)) }
+	.activity .chamber { position: absolute; left: calc(36 * var(--u)); top: calc(32 * var(--u)); font: 700 calc(42 * var(--u)) / 1 Franklin, sans-serif; letter-spacing: 0 }
+	.activity .live { left: auto; right: calc(82 * var(--u)); top: calc(39 * var(--u)) }
+	.activity .logo { left: auto; right: calc(38 * var(--u)); top: calc(33 * var(--u)) }
+	.activity .bar { left: calc((150 + var(--give)) * var(--u)); right: calc((150 + var(--give)) * var(--u)); top: calc(178 * var(--u)) }
+	.activity .chevrons { display: none }
+	.activity .dots { left: 50%; bottom: calc(20 * var(--u)); display: flex; gap: calc(9 * var(--u)); transform: translateX(-50%) }
+	.activity .majority { top: calc(100% + 9 * var(--u)) }
+	.dots i { width: calc(9 * var(--u)); height: calc(9 * var(--u)); border-radius: 50%; background: var(--ink); opacity: .35; transition: opacity 200ms }
+	.dots i.on { opacity: 1 }
+
+	/* 11: the heading. */
+	.title .next { position: absolute; left: calc(38 * var(--u)); top: calc(84 * var(--u)); padding: calc(12 * var(--u)); display: flex; gap: calc(14 * var(--u)); align-items: center }
+	.title .chamber { font: 700 calc(56 * var(--u)) / 1 Franklin, sans-serif; letter-spacing: -.01em }
+	.chevrons { width: calc(18 * var(--u)); height: calc(30 * var(--u)); opacity: .7; background: linear-gradient(currentColor, currentColor); clip-path: polygon(50% 0, 100% 36%, 0 36%, 50% 0, 50% 100%, 0 64%, 100% 64%, 50% 100%) }
+
+	@media (max-width: 600px) { header { position: static; padding: 14px 16px } main { padding: 20px 16px 60px } }
+	@media (prefers-reduced-motion: reduce) { .box { --move: 0s } }
+</style>
