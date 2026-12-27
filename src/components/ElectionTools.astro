@@ -320,13 +320,12 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 	.glass .tabs {
 		border: 0;
 		border-radius: calc(38 * var(--u));
-		background: rgb(40 50 70 / 0.1);
-		box-shadow:
-			inset 0 calc(1.5 * var(--u)) calc(4 * var(--u)) rgb(30 40 60 / 0.14),
-			inset 0 calc(-1.2 * var(--u)) 0 rgb(255 255 255 / 0.45);
+		/* Its flat tint is the pill's outer shadow, trimmed to this shape. */
+		overflow: hidden;
 	}
 
-	/* A drop of clearer glass. Its two ends move at their own pace, so it
+	/* A clear opening in the tint: the card's own glass, with the card's rim,
+	   not a second layer on top. Its two ends move at their own pace, so it
 	   stretches on the way and settles back. */
 	.glass .pill {
 		--slot: calc((100% - 13 * var(--u)) / 3);
@@ -336,12 +335,13 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 		width: auto;
 		transform: none;
 		border-radius: calc(33 * var(--u));
-		background: linear-gradient(rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.34));
+		background: none;
 		box-shadow:
-			inset 0 0 0 max(0.5px, calc(1 * var(--u))) rgb(255 255 255 / 0.55),
-			inset calc(1.5 * var(--u)) calc(2 * var(--u)) calc(2 * var(--u)) rgb(255 255 255 / 0.9),
-			inset calc(-1.5 * var(--u)) calc(-2 * var(--u)) calc(3 * var(--u)) rgb(255 255 255 / 0.6),
-			0 calc(4 * var(--u)) calc(12 * var(--u)) rgb(40 40 50 / 0.16);
+			0 0 0 calc(600 * var(--u)) rgb(40 50 70 / 0.13),
+			inset 0 0 0 max(0.5px, calc(1.1 * var(--u))) rgb(255 255 255 / 0.5),
+			inset calc(1 * var(--u)) calc(1.4 * var(--u)) calc(1 * var(--u)) rgb(255 255 255 / 0.55),
+			inset calc(-1 * var(--u)) calc(-1.4 * var(--u)) calc(1 * var(--u)) rgb(255 255 255 / 0.55),
+			inset 0 0 calc(12 * var(--u)) rgb(255 255 255 / 0.32);
 		transition: left var(--left), right var(--right);
 		--lead: var(--lead-time) cubic-bezier(0.2, 0.9, 0.3, 1);
 		--trail: var(--trail-time) cubic-bezier(0.5, 0, 0.2, 1.12);
