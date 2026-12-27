@@ -2,8 +2,8 @@
 /**
  * The NYT Cooking icon from goal-2.mp4, as layers instead of a clip: it grows,
  * its embossed T swells and turns plain white as a red pulse goes out, flips twice, and
- * it all shrinks back. The timing is measured off the clip's source, frame by
- * frame (30 a second). A click plays it from the top.
+ * it all shrinks back. The timing is measured off a render at 60
+ * frames a second, frame by frame. A click plays it from the top.
  * The pictures are in the clip's colors, a bit brighter than the icon's own.
  */
 ---
@@ -22,8 +22,8 @@
 
 <script>
 	const DURATION = 6089;
-	/** Where one of the source's frames falls. */
-	const at = (frame: number) => (frame * 1000) / 30 / DURATION;
+	/** Milliseconds, as a part of it all. */
+	const at = (ms: number) => ms / DURATION;
 
 	document.querySelectorAll<HTMLElement>("[data-cooking]").forEach((cooking) => {
 		const still = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -33,54 +33,58 @@
 			return animation;
 		};
 		// The small T and icon, next to the big ones.
-		const small = "0.625";
+		const small = "0.632";
 		const animations = [
 			moving(".icon", [
 				{ scale: small },
-				{ scale: small, offset: at(9.5), easing: "cubic-bezier(0.5, 0.18, 0.2, 0.9)" },
-				{ scale: "1", offset: at(23) },
-				{ scale: "1", offset: at(55), easing: "cubic-bezier(0.3, 0.14, 0.3, 0.91)" },
-				{ scale: small, offset: at(63) },
+				{ scale: small, offset: at(300), easing: "cubic-bezier(0.5, 0.18, 0.1, 0.95)" },
+				{ scale: "1", offset: at(860) },
+				{ scale: "1", offset: at(1830), easing: "cubic-bezier(0.2, 0.06, 0.2, 1)" },
+				{ scale: small, offset: at(2115) },
 				{ scale: small },
 			]),
 			moving(".pulse", [
 				{ scale: "1" },
-				{ scale: "1", offset: at(32.5), easing: "cubic-bezier(0.5, 0.2, 0.1, 0.81)" },
-				{ scale: "1.94", offset: at(47) },
+				{ scale: "1", offset: at(1083), easing: "cubic-bezier(0.5, 0.2, 0.1, 0.81)" },
+				{ scale: "1.94", offset: at(1567) },
 				{ scale: "1.94" },
 			]),
 			moving(".pulse", [
 				{ opacity: 0 },
-				{ opacity: 0, offset: at(32.5) },
-				{ opacity: 0.3, offset: at(33) },
-				{ opacity: 0, offset: at(48) },
+				{ opacity: 0, offset: at(1083) },
+				{ opacity: 0.3, offset: at(1100) },
+				{ opacity: 0, offset: at(1600) },
 				{ opacity: 0 },
 			]),
 			moving(".t", [
 				{ scale: "0.66" },
-				{ scale: "0.66", offset: at(34), easing: "cubic-bezier(0.2, 0.1, 0.1, 0.93)" },
-				{ scale: "1", offset: at(42) },
-				{ scale: "1", offset: at(55.5), easing: "cubic-bezier(0.4, 0.71, 0.1, 0.8)" },
-				{ scale: "0.66", offset: at(63) },
+				{ scale: "0.66", offset: at(1120), easing: "cubic-bezier(0.3, 0.16, 0.1, 0.86)" },
+				{ scale: "1", offset: at(1380) },
+				{ scale: "1", offset: at(1830), easing: "cubic-bezier(0.5, 0.6, 0, 0.8)" },
+				{ scale: "0.66", offset: at(2098) },
 				{ scale: "0.66" },
 			]),
-			// The flips. Never mirrored: past its edge it opens up again.
+			// The two flips. Never mirrored: past its edge it opens up again. Between
+			// them it's fully open for a moment, and then snaps shut at an even speed:
+			// eased there, they blur into one.
 			moving(".t", [
 				{ transform: "scaleX(1)" },
-				{ transform: "scaleX(1)", offset: at(43), easing: "cubic-bezier(0.8, 0.01, 0.9, 0.51)" },
-				{ transform: "scaleX(0)", offset: at(50.5), easing: "cubic-bezier(0.8,0.06,0.2,0.68)" },
-				{ transform: "scaleX(0.97)", offset: at(55.25), easing: "cubic-bezier(0.4, 0.3, 0.3, 0.45)" },
-				{ transform: "scaleX(0)", offset: at(58), easing: "cubic-bezier(0.4, 0.08, 0.3, 0.92)" },
-				{ transform: "scaleX(1)", offset: at(63) },
+				{ transform: "scaleX(1)", offset: at(1440), easing: "cubic-bezier(0.9, 0.05, 0.8, 0.69)" },
+				{ transform: "scaleX(0)", offset: at(1690) },
+				{ transform: "scaleX(0)", offset: at(1710), easing: "cubic-bezier(0.3, 0.01, 0.7, 0.86)" },
+				{ transform: "scaleX(1)", offset: at(1819) },
+				{ transform: "scaleX(1)", offset: at(1822) },
+				{ transform: "scaleX(0)", offset: at(1920), easing: "cubic-bezier(0.4, 0.01, 0.2, 0.97)" },
+				{ transform: "scaleX(1)", offset: at(2120) },
 				{ transform: "scaleX(1)" },
 			]),
 			// The icon's own embossed T, and the plain one under it.
 			moving(".embossed", [
 				{ opacity: 1 },
-				{ opacity: 1, offset: at(27) },
-				{ opacity: 0, offset: at(34) },
-				{ opacity: 0, offset: at(63) },
-				{ opacity: 1, offset: at(67) },
+				{ opacity: 1, offset: at(900) },
+				{ opacity: 0, offset: at(1133) },
+				{ opacity: 0, offset: at(2100) },
+				{ opacity: 1, offset: at(2233) },
 				{ opacity: 1 },
 			]),
 		];
@@ -92,7 +96,7 @@
 		cooking.querySelector("button")!.addEventListener("click", () => {
 			if (still.matches) return;
 			for (const animation of animations) {
-				animation.currentTime = at(9) * DURATION;
+				animation.currentTime = 300;
 				animation.play();
 			}
 		});
