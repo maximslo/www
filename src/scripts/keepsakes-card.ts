@@ -1,9 +1,9 @@
 /**
  * Click something in the Keepsakes mock's carousel and it lifts out and grows
  * in the middle of the tile while everything else in there fades. Click again,
- * or Esc, and it goes back to its place. With `above`, there's a back arrow or
- * a Customize button above it, and Apple's own Buy with Apple Pay button under
- * it. Neither Customize nor Buy does anything yet.
+ * or Esc, and it goes back to its place. With `buy`, there's a back button too,
+ * and Apple's own Buy with Apple Pay button under the item, which doesn't do
+ * anything yet.
  *
  * The mock's own files are big enough for that. Three aren't a file of their
  * own in there but drawn from a few parts, so they have one here, rendered from
@@ -34,8 +34,8 @@ const EASING = "cubic-bezier(0.16, 1, 0.3, 1)";
 const TAP_PX = 6;
 
 // 72% of a square tile across, or less if that makes it too tall. Just above the
-// middle of the tile, midway between Customize and the button from 80% down, or
-// as much higher as it takes to clear that one.
+// middle of the tile, or as much higher as it takes to clear the button under
+// it, from 80% down.
 const STYLE = `
 	.carousel:not(.drag) ${CARD} { cursor: zoom-in }
 	.fades { transition: opacity ${CLOSE_DURATION}ms ease }
@@ -45,16 +45,11 @@ const STYLE = `
 	.card-view button { position: absolute; margin: 0; padding: 0; border: 0; color: #000; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
 	.card-view button::after { content: ""; position: absolute; inset: -5px }
 	.card-view button:focus-visible { outline: 2px solid #000; outline-offset: 3px }
-	.card-view.customizes div { --width: min(72vw, 50vh * var(--ratio)) }
-	/* Both like the mock's own Customize button, at the size it has in the tile (.915). */
-	.card-view .back, .card-view .customize { border: .0915rem solid rgba(70, 35, 40, .36); border-radius: 9rem; background: #fcd7d7; height: 3.294rem }
-	.card-view .customize:active { filter: brightness(.96) }
-	.card-view .back { left: 3.125rem; top: 9.97vh; width: 3.294rem; background: none }
-	.card-view .back:active { background: rgb(70 35 40 / .08) }
+	/* Like the mock's own Customize button, at the size it has in the tile (.915). */
+	.card-view .back { left: 3.125rem; top: 9.97vh; width: 3.294rem; height: 3.294rem; border: .0915rem solid rgba(70, 35, 40, .36); border-radius: 50%; background: #fcd7d7 }
+	.card-view .back:active { filter: brightness(.96) }
 	.card-view .back::after { inset: -8px; border-radius: 50% }
 	.card-view .back svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 4.6; stroke-linecap: round; stroke-linejoin: round }
-	.card-view .customize { left: calc(50% - 6.13rem); top: 9vh; width: 12.26rem; display: flex; align-items: center; justify-content: center; gap: .732rem; font: 600 1.256rem Geist, system-ui, sans-serif }
-	.card-view .customize svg { width: 1.83rem !important }
 	.card-view .buy { position: absolute; left: 22.5vw; top: 80.4vh; width: 55vw; height: 10.6vh; cursor: pointer }
 	.card-view apple-pay-button { display: block; --apple-pay-button-width: 55vw; --apple-pay-button-height: 10.6vh; --apple-pay-button-border-radius: 99px; --apple-pay-button-padding: 0px; --apple-pay-button-box-sizing: border-box }
 	.card-view button.buy { display: flex; align-items: center; justify-content: center; border-radius: 99px; background: #fff; font: 500 5.3vw/1 -apple-system, "SF Pro Display", "SF Pro", Geist, system-ui, sans-serif; letter-spacing: -.01em; white-space: pre }
@@ -76,8 +71,8 @@ const DRAWN_BUTTON = `
 
 type Picture = { file: HTMLImageElement; loaded: boolean; load: () => Promise<void> };
 
-/** `only`: just that one of them can be enlarged. `above`: what's over the item, with a buy button under it. */
-export function enlargeItems(page: Document, carousel: HTMLElement, fades: Element[], { only, above }: { only?: string; above?: "back" | "customize" }) {
+/** `only`: just that one of them can be enlarged. `buy`: with a back button and a buy button. */
+export function enlargeItems(page: Document, carousel: HTMLElement, fades: Element[], { only, buy }: { only?: string; buy?: boolean }) {
 	const style = page.createElement("style");
 	style.textContent = STYLE;
 	page.head.append(style);
@@ -123,7 +118,7 @@ export function enlargeItems(page: Document, carousel: HTMLElement, fades: Eleme
 		card.append(canvas);
 	};
 	const loadAll = async () => {
-		if (above) {
+		if (buy) {
 			const script = page.createElement("script");
 			script.src = APPLE_PAY;
 			script.crossOrigin = "anonymous";
@@ -196,25 +191,15 @@ export function enlargeItems(page: Document, carousel: HTMLElement, fades: Eleme
 		view.append(card);
 		page.body.append(view);
 		paint(card, large.loaded ? large.file : shown!);
-		if (above) {
+		if (buy) {
 			const apple = !!page.defaultView!.customElements.get("apple-pay-button");
-			view.insertAdjacentHTML("beforeend", (above === "back" ? BACK : "") + (apple ? APPLE_BUTTON : DRAWN_BUTTON));
-			if (above === "customize") {
-				const customize = page.createElement("button");
-				customize.type = "button";
-				customize.className = "customize";
-				// The mock's own icon and word.
-				customize.innerHTML = [...page.querySelectorAll(".pill")].find((pill) => pill.textContent?.trim() === "Customize")!.innerHTML;
-				view.classList.add("customizes");
-				view.firstElementChild!.after(customize);
-				customize.addEventListener("click", (event) => event.stopPropagation());
-			}
+			view.insertAdjacentHTML("beforeend", BACK + (apple ? APPLE_BUTTON : DRAWN_BUTTON));
 			// Apple's hides itself where there's no Apple Pay. Here it's for show.
 			for (const name of ["hidden", "aria-hidden", "disabled"]) view.querySelector(".buy")!.removeAttribute(name);
-			// Back goes on to the view, which closes on any click but these.
+			// Back goes on to the view, which closes on any click but this one.
 			view.querySelector(".buy")!.addEventListener("click", (event) => event.stopPropagation());
 			if (!still.matches) {
-				for (const button of view.querySelectorAll(".back, .customize, .buy")) {
+				for (const button of view.querySelectorAll(".back, .buy")) {
 					button.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 180, easing: "ease", fill: "backwards" });
 				}
 			}
@@ -246,7 +231,7 @@ export function enlargeItems(page: Document, carousel: HTMLElement, fades: Eleme
 				item.style.opacity = "0";
 			}
 		}
-		for (const button of view.querySelectorAll(".back, .customize, .buy")) {
+		for (const button of view.querySelectorAll(".back, .buy")) {
 			const { opacity } = getComputedStyle(button);
 			button.getAnimations().forEach((animation) => animation.cancel());
 			button.animate([{ opacity }, { opacity: 0 }], { duration: still.matches ? 0 : 140, easing: "ease", fill: "forwards" });
@@ -293,7 +278,7 @@ export function enlargeItems(page: Document, carousel: HTMLElement, fades: Eleme
 	page.addEventListener("keydown", (event) => {
 		if (view) {
 			// A button's own keys.
-			if (event.key !== "Escape" && (event.target as Element).closest(".back, .customize, .buy")) return;
+			if (event.key !== "Escape" && (event.target as Element).closest(".back, .buy")) return;
 			if (["Escape", "Enter", " "].includes(event.key)) {
 				event.preventDefault();
 				close();

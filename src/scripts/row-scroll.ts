@@ -97,8 +97,6 @@ if (stage) {
 	);
 
 	// How the Keepsakes mock sits in its tile (`framing` in lab-tiles.json).
-	// "customize" is "screen" with a Customize button over an enlarged item
-	// instead of a back arrow.
 	// Everything in it is sized in rem.
 	const FRAMING: Record<string, string> = {
 		// Zoomed out a little from the mock's own framing (1.674vh, 9.5vh), for
@@ -113,8 +111,8 @@ if (stage) {
 			/* Between the mock's own SemiBold and Bold: cut from the variable Geist. */
 			@font-face { font-family: Geist; font-weight: 650; src: url(/fonts/geist-650.woff2) format("woff2") }
 			.h { font-weight: 650 }
-			/* One tone, midway in the mock's gradient. The same as over an enlarged
-			   item (keepsakes-card.ts). */
+			/* One tone, midway in the mock's gradient. The same as an enlarged
+			   item's back button (keepsakes-card.ts). */
 			.pill { background: #fcd7d7 }
 			html { font-size: calc(100vw / 39) }
 			body { background: #fbe3e4 }
@@ -155,11 +153,10 @@ if (stage) {
 
 		// The mock keeps every touch that starts on the carousel. In the stack on
 		// phones, up and down has to scroll the projects.
-		const framing = frame.dataset.framing === "customize" ? "screen" : frame.dataset.framing;
 		const style = page.createElement("style");
-		style.textContent = `.carousel { touch-action: pan-y pinch-zoom !important } ${FRAMING[framing ?? ""] ?? FRAMING.phone}`;
+		style.textContent = `.carousel { touch-action: pan-y pinch-zoom !important } ${FRAMING[frame.dataset.framing ?? ""] ?? FRAMING.phone}`;
 		page.head.append(style);
-		if (framing === "screen") {
+		if (frame.dataset.framing === "screen") {
 			const parts = [...carousel.parentElement!.children];
 			const split = parts.indexOf(carousel);
 			const group = (name: string, elements: Element[]) => {
@@ -173,10 +170,8 @@ if (stage) {
 		}
 		// What's left behind the item is the tile's own background: pink, or the
 		// table the phone is on.
-		if (framing === "screen") {
-			const above = frame.dataset.framing === "customize" ? "customize" : "back";
-			enlargeItems(page, carousel, [...page.querySelectorAll(".group, .carousel")], { above });
-		} else enlargeItems(page, carousel, [...page.querySelectorAll(".phone")], { only: "card" });
+		if (frame.dataset.framing === "screen") enlargeItems(page, carousel, [...page.querySelectorAll(".group, .carousel")], { buy: true });
+		else enlargeItems(page, carousel, [...page.querySelectorAll(".phone")], { only: "card" });
 		sharpenItems(page, carousel);
 
 		let carouselHasIt = false;
