@@ -167,8 +167,8 @@ if (stage) {
 		}
 		// What's left behind the item is the tile's own background: pink, or the
 		// table the phone is on.
-		if (frame.dataset.framing === "screen") enlargeItems(page, carousel, [...page.querySelectorAll(".group, .carousel")]);
-		else enlargeItems(page, carousel, [...page.querySelectorAll(".phone")], "card");
+		if (frame.dataset.framing === "screen") enlargeItems(page, carousel, [...page.querySelectorAll(".group, .carousel")], { buy: true });
+		else enlargeItems(page, carousel, [...page.querySelectorAll(".phone")], { only: "card" });
 		sharpenItems(page, carousel);
 
 		let carouselHasIt = false;

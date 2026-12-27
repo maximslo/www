@@ -1,7 +1,8 @@
 /**
  * Click something in the Keepsakes mock's carousel and it lifts out and grows
  * in the middle of the tile while everything else in there fades. Click again,
- * or Esc, and it goes back to its place.
+ * or Esc, and it goes back to its place. With `buy`, there's a back arrow too,
+ * and a Buy with Apple Pay button under the item, which doesn't do anything yet.
  *
  * The mock's own files are big enough for that. Three aren't a file of their
  * own in there but drawn from a few parts, so they have one here, rendered from
@@ -31,21 +32,34 @@ const EASING = "cubic-bezier(0.16, 1, 0.3, 1)";
 // A press that travels further than this is a swipe.
 const TAP_PX = 6;
 
-// 72% of a square tile across, or 76% down, with room to breathe around it.
+// 72% of a square tile across, or 67% down. The middle of the tile, unless
+// that's too low for what goes under it, from 83% down: then as much higher.
 const STYLE = `
 	.carousel:not(.drag) ${CARD} { cursor: zoom-in }
 	.fades { transition: opacity ${CLOSE_DURATION}ms ease }
 	.card-open .fades { opacity: 0; pointer-events: none; transition-duration: 320ms }
 	.card-view { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; cursor: zoom-out; outline: none }
-	.card-view div { position: relative; width: min(72vw, 76vh * var(--ratio)); aspect-ratio: var(--ratio) }
+	.card-view div { --width: min(72vw, 67vh * var(--ratio)); position: relative; top: min(0px, 25vh - var(--width) / var(--ratio) / 2); width: var(--width); aspect-ratio: var(--ratio) }
+	.card-view button { position: absolute; margin: 0; padding: 0; border: 0; color: #000; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+	.card-view button::after { content: ""; position: absolute; inset: -5px }
+	.card-view button:focus-visible { outline: 2px solid #000; outline-offset: 3px }
+	.card-view .back { left: 10vw; top: 9.2vh; width: 8vw; height: 10vh; display: grid; place-items: center; background: none; border-radius: 2vw }
+	.card-view .back svg { width: 4.2vw; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+	.card-view .buy { left: 22.5vw; top: 83.2vh; width: 55vw; height: 10.6vh; display: flex; align-items: center; justify-content: center; border-radius: 99px; background: #fff; font: 500 5.2vw/1 -apple-system, "SF Pro Display", "SF Pro", Geist, system-ui, sans-serif; letter-spacing: -.01em; white-space: pre }
+	.card-view .buy svg { width: .86em; height: 1.05em; margin: -.14em .06em 0 0; fill: currentColor }
+	.card-view .buy:active { background: #f1eeee }
 	.card-view canvas { position: absolute; inset: 0; width: 100%; height: 100% }
 	.card-view canvas + canvas { animation: card-sharpens 200ms }
 	@keyframes card-sharpens { from { opacity: 0 } }`;
 
+const BUTTONS = `
+	<button type="button" class="back" aria-label="Back"><svg viewBox="0 0 13 20" aria-hidden="true"><path d="M12 1 1 10l11 9"/></svg></button>
+	<button type="button" class="buy" aria-label="Buy with Apple Pay">Buy with <svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Pay</button>`;
+
 type Picture = { file: HTMLImageElement; loaded: boolean; load: () => Promise<void> };
 
-/** `only`: just that one of them can be enlarged. */
-export function enlargeItems(page: Document, carousel: HTMLElement, fades: Element[], only?: string) {
+/** `only`: just that one of them can be enlarged. `buy`: with a back arrow and a buy button. */
+export function enlargeItems(page: Document, carousel: HTMLElement, fades: Element[], { only, buy }: { only?: string; buy?: boolean }) {
 	const style = page.createElement("style");
 	style.textContent = STYLE;
 	page.head.append(style);
@@ -99,7 +113,7 @@ export function enlargeItems(page: Document, carousel: HTMLElement, fades: Eleme
 	else window.addEventListener("load", loadAll, { once: true });
 
 	/**
-	 * The enlarged card exactly over the one in the carousel, wearing the same
+	 * The enlarged card (not animating) exactly over the one in the carousel, wearing the same
 	 * shadow (the mock's drop-shadow on .item). Enlarged it has none, so the
 	 * shadow goes as it grows and is back by the time it lands.
 	 */
@@ -107,8 +121,9 @@ export function enlargeItems(page: Document, carousel: HTMLElement, fades: Eleme
 		const { a, b } = new DOMMatrix(getComputedStyle(from).transform);
 		// Turned or not, a box's bounds share its centre.
 		const rect = from.getBoundingClientRect();
-		const x = rect.left + rect.width / 2 - root.clientWidth / 2;
-		const y = rect.top + rect.height / 2 - root.clientHeight / 2;
+		const own = card.getBoundingClientRect();
+		const x = rect.left + rect.width / 2 - own.left - own.width / 2;
+		const y = rect.top + rect.height / 2 - own.top - own.height / 2;
 		const scale = (Math.hypot(a, b) * from.offsetWidth) / card.offsetWidth;
 		const rem = (parseFloat(getComputedStyle(root).fontSize) * card.offsetWidth) / from.offsetWidth;
 		return {
@@ -156,6 +171,16 @@ export function enlargeItems(page: Document, carousel: HTMLElement, fades: Eleme
 		view.append(card);
 		page.body.append(view);
 		paint(card, large.loaded ? large.file : shown!);
+		if (buy) {
+			view.insertAdjacentHTML("beforeend", BUTTONS);
+			// Back goes on to the view, which closes on any click but this one.
+			view.querySelector(".buy")!.addEventListener("click", (event) => event.stopPropagation());
+			if (!still.matches) {
+				for (const button of view.querySelectorAll("button")) {
+					button.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 180, easing: "ease", fill: "backwards" });
+				}
+			}
+		}
 		view.addEventListener("click", close);
 		view.focus({ preventScroll: true });
 
@@ -182,6 +207,11 @@ export function enlargeItems(page: Document, carousel: HTMLElement, fades: Eleme
 				item = other;
 				item.style.opacity = "0";
 			}
+		}
+		for (const button of view.querySelectorAll("button")) {
+			const { opacity } = getComputedStyle(button);
+			button.getAnimations().forEach((animation) => animation.cancel());
+			button.animate([{ opacity }, { opacity: 0 }], { duration: still.matches ? 0 : 140, easing: "ease", fill: "forwards" });
 		}
 		// From wherever it is, should it still be growing.
 		const { transform, boxShadow } = getComputedStyle(card);
@@ -224,6 +254,8 @@ export function enlargeItems(page: Document, carousel: HTMLElement, fades: Eleme
 
 	page.addEventListener("keydown", (event) => {
 		if (view) {
+			// A button's own keys.
+			if (event.key !== "Escape" && (event.target as Element).closest("button")) return;
 			if (["Escape", "Enter", " "].includes(event.key)) {
 				event.preventDefault();
 				close();
