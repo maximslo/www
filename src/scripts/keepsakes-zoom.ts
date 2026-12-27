@@ -3,7 +3,7 @@
  * the tile, edge to edge, from just above "Keepsakes" to just under "You
  * Went!". A click on "You Went!" or the chat button on it zooms out to the
  * whole phone on its table; the same again, or a click on the table, or Esc,
- * and it's back.
+ * and it's back. `closeOnly` is just the first, with everything a bit bigger.
  *
  * It's one layout for both, the close one, and the phone is scaled down from
  * there: everything the mock has is sized in rem, and changing that would lay
@@ -12,6 +12,10 @@
 
 // The mock's rem zoomed out, 1.42% of the tile, against 100% / 39 close up.
 const SCALE = 0.5538;
+// `closeOnly`: how much bigger the items are (any more and the next ones don't
+// peek in at the sides), and everything else.
+const ITEMS = 1.12;
+const REST = 1.13;
 const DURATION = 850;
 const EASING = "cubic-bezier(0.5, 0, 0.1, 1)";
 
@@ -63,10 +67,20 @@ const STYLE = `
 		[data-zooming] :is(.add, .fade, .home, .group.below > svg, .group.below > img) { transition: opacity ${DURATION * 0.6}ms ease, scale ${DURATION}ms ${EASING} }
 	}`;
 
-export function zoomable(page: Document, carousel: HTMLElement, onSettled: () => void) {
+// The header and "You Went!" grow from the tile's side margins, so those stay
+// (`grow`, below). The header's 0.8rem higher and "You Went!" 0.27rem lower to
+// make room, with the carousel midway again.
+const CLOSE_ONLY = `
+	.bg { display: none }
+	html:not([data-out]) .group.above { transform: translateY(-.335rem) scale(.915) }
+	html:not([data-out]) .group.below { transform: translateY(2.02rem) scale(.8757) }
+	html:not([data-out]) .carousel { translate: 0 2.176rem; scale: ${ITEMS} }
+	.bar { top: ${71.8 - 3.6 * REST}rem; height: ${7.2 * REST}rem; border-radius: ${3.6 * REST}rem }`;
+
+export function zoomable(page: Document, carousel: HTMLElement, onSettled: () => void, closeOnly: boolean) {
 	const root = page.documentElement;
 	const style = page.createElement("style");
-	style.textContent = STYLE;
+	style.textContent = STYLE + (closeOnly ? CLOSE_ONLY : "");
 	page.head.append(style);
 
 	const parts = [...carousel.parentElement!.children];
@@ -77,11 +91,32 @@ export function zoomable(page: Document, carousel: HTMLElement, onSettled: () =>
 		box.append(...elements);
 		return box;
 	};
+	const above = group("above", parts.slice(0, split));
+	const below = group("below", parts.slice(split + 1));
+	carousel.before(above);
+	carousel.after(below);
+
+	if (closeOnly) {
+		const rem = parseFloat(getComputedStyle(root).fontSize);
+		/** Bigger, from a point given in the mock's rem. */
+		const grow = (element: HTMLElement, x: number, y: number) => {
+			element.style.transformOrigin = `${x - element.offsetLeft / rem}rem ${y - element.offsetTop / rem}rem`;
+			element.style.scale = String(REST);
+		};
+		const saying = (box: HTMLElement, words: string) => [...box.children].find((element) => element.textContent?.trim() === words) as HTMLElement;
+		for (const words of ["Keepsakes", "New", "Ship or pick-up"]) grow(saying(above, words), 1.6, 48.66);
+		grow(saying(above, "Customize"), 37.4, 48.66);
+		for (const element of [below.querySelector<HTMLElement>(".tulip")!, saying(below, "You Went!"), saying(below, "Event ended")]) grow(element, 0.8, 71.8);
+		grow(below.querySelector<HTMLElement>(".chat")!, 38.2, 71.8);
+		// For the mock's own sums: how far a drag moves the carousel.
+		root.dataset.zoom = String(ITEMS);
+		return { isOut: () => false, scale: () => ITEMS };
+	}
+
 	const went = page.createElement("button");
 	went.type = "button";
 	went.className = "went";
-	carousel.before(group("above", parts.slice(0, split)));
-	carousel.after(group("below", [...parts.slice(split + 1), went]));
+	below.append(went);
 
 	const isOut = () => root.hasAttribute("data-out");
 	const label = () => went.setAttribute("aria-label", isOut() ? "You went! Back to the keepsakes" : "You went! Show the whole phone");
@@ -93,7 +128,6 @@ export function zoomable(page: Document, carousel: HTMLElement, onSettled: () =>
 		// The transitions have to be there before what they're for.
 		void root.offsetWidth;
 		root.toggleAttribute("data-out");
-		// For the mock's own sums: how far a drag moves the carousel.
 		if (isOut()) root.dataset.zoom = String(SCALE);
 		else delete root.dataset.zoom;
 		label();

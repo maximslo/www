@@ -119,7 +119,7 @@ if (stage) {
 		const style = page.createElement("style");
 		style.textContent = `.carousel { touch-action: pan-y pinch-zoom !important }`;
 		page.head.append(style);
-		const zoom = zoomable(page, carousel, () => sharpen());
+		const zoom = zoomable(page, carousel, () => sharpen(), frame.dataset.variant === "close");
 		// What's left behind the item is the tile's own background: pink, or the
 		// table the phone is on.
 		enlargeItems(page, carousel, {
