@@ -14,21 +14,6 @@
 const { glass = false } = Astro.props as { glass?: boolean };
 // Both can be on the page.
 const id = glass ? "election-glass" : "election";
-// The glass switch's track is a squircle like the tiles (PhoneFrame.astro), a
-// good deal rounder as it's so short. In the picture's pixels, 595 by 76.
-const EXPONENT = 3;
-const CORNER = 38;
-const quarter = Array.from({ length: 33 }, (_, i) => {
-	const angle = (Math.PI / 2) * (i / 32);
-	return [Math.sin(angle), Math.cos(angle)].map((side) => CORNER * (1 - side ** (2 / EXPONENT)));
-});
-const back = [...quarter].reverse();
-const track = [
-	...quarter.map(([x, y]) => [595 - x, y]),
-	...back.map(([x, y]) => [595 - x, 76 - y]),
-	...quarter.map(([x, y]) => [x, 76 - y]),
-	...back.map(([x, y]) => [x, y]),
-].map(([x, y]) => `${((x / 595) * 100).toFixed(3)}% ${((y / 76) * 100).toFixed(3)}%`);
 const CHAMBERS = [
 	{ id: "president", label: "President", total: 538, majority: 270, dem: 306, rep: 232 },
 	// 50, not 51: the vice president breaks ties.
@@ -59,7 +44,7 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 		{/* The Times' T, from Simple Icons: the closest to the picture's. The viewBox is the shape's full outline, so nothing is cropped. */}
 		<svg class="logo" viewBox="2.727 0.000 18.545 24.000" aria-hidden="true"><path d="M21.272 14.815h-.098a7.63 7.63 0 0 1-4.363 4.483v-4.483l2.444-2.182l-2.444-2.182V7.397a3.917 3.917 0 0 0 3.927-3.84c0-2.629-2.509-3.556-3.927-3.556a4.3 4.3 0 0 0-1.091.12v.131h.556A1.473 1.473 0 0 1 18 1.583a1.43 1.43 0 0 1-1.488 1.367l-.061-.004c-2.444 0-5.323-1.985-8.454-1.985a4.484 4.484 0 0 0-4.713 4.178A3.12 3.12 0 0 0 5.76 8.346v-.12a1.48 1.48 0 0 1-.676-1.364a1.844 1.844 0 0 1 1.973-1.705l.034.004c2.629 0 6.872 2.182 9.501 2.182h.098v3.142l-2.444 2.182l2.444 2.182v4.549a9.4 9.4 0 0 1-3.033.469a6.75 6.75 0 0 1-4.614-1.516l4.429-1.985V7.451l-6.196 2.727a6.55 6.55 0 0 1 3.589-3.905v-.098c-4.516 1.004-8.138 4.243-8.138 8.705c0 5.193 4.025 9.12 9.818 9.12c6.011 0 8.727-4.363 8.727-8.814zM8.858 18.186a6.87 6.87 0 0 1-2.007-5.16a8.2 8.2 0 0 1 .371-2.596l2.051-.938v8.476z" /></svg>
 
-		<div class="tabs" role="tablist" aria-label="Chamber" style={`--at: ${FIRST}${glass ? `; --track: polygon(${track.join(",")})` : ""}`}>
+		<div class="tabs" role="tablist" aria-label="Chamber" style={`--at: ${FIRST}`}>
 			<span class="pill" aria-hidden="true"></span>
 			{
 				CHAMBERS.map(({ id: chamber, label }, i) => (
@@ -335,9 +320,9 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 	.glass .tabs {
 		padding: calc(6 * var(--u));
 		border: 0;
-		border-radius: 0;
-		/* Its flat tint is the pill's outer shadow, trimmed to a squircle. */
-		clip-path: var(--track);
+		border-radius: calc(38 * var(--u));
+		/* Its flat tint is the pill's outer shadow, trimmed to this shape. */
+		overflow: hidden;
 	}
 
 	/* A clear opening in the tint: the card's own glass, with the card's rim,
