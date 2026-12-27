@@ -14,12 +14,12 @@
  * quiet parts (LIVE, the T, the majority's mark) in faded white, not grey.
  * `live` leaves its glass to the page, which draws it on the canvas and sends
  * that a "redrawn" (glass-match.astro).
- * `flat` has its red and blue without the shine, in Control Center's own shades.
+ * `ios` has its red and blue in Control Center's own shades.
  * `flowers` is the plain white box over the same picture, as a squircle.
  */
-const { glass = false, white = false, flat = false, flowers = false, live = false } = Astro.props as { glass?: boolean; white?: boolean; flat?: boolean; flowers?: boolean; live?: boolean };
+const { glass = false, white = false, ios = false, flowers = false, live = false } = Astro.props as { glass?: boolean; white?: boolean; ios?: boolean; flowers?: boolean; live?: boolean };
 // They can all be on the page.
-const id = `election${glass ? "-glass" : ""}${white ? "-white" : ""}${flat ? "-flat" : ""}${flowers ? "-flowers" : ""}`;
+const id = `election${glass ? "-glass" : ""}${white ? "-white" : ""}${ios ? "-ios" : ""}${flowers ? "-flowers" : ""}`;
 const CHAMBERS = [
 	{ id: "president", label: "President", total: 538, majority: 270, dem: 306, rep: 232 },
 	// 50, not 51: the vice president breaks ties.
@@ -50,7 +50,7 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 }));
 ---
 
-<div class:list={["tools", { glass, white, flat, flowers }]} data-election-tools data-looks={JSON.stringify(looks)} style={looks[FIRST].style}>
+<div class:list={["tools", { glass, white, ios, flowers }]} data-election-tools data-looks={JSON.stringify(looks)} style={looks[FIRST].style}>
 	{live && <canvas class="scene" aria-hidden="true" />}
 	{!live && (glass || flowers) && <img class="scene" src={glass ? "/images/election-glass.jpg" : "/images/election-flowers.jpg"} alt="" width="1760" height="1706" loading="lazy" decoding="async" draggable="false" />}
 	<div class="card" style={flowers && `--outline: ${outline}`}>
@@ -424,9 +424,14 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 
 	/* The Wi-Fi button's blue and the rotation lock's red, off a screenshot. An
 	   iPhone's are Display P3: the first of each is the nearest without it. */
-	.flat .dem { color: #1290ff; color: color(display-p3 0.259 0.557 0.969) }
-	.flat .rep { color: #fe6064; color: color(display-p3 0.925 0.42 0.412) }
-	.flat .bar .share { box-shadow: none }
+	.ios .dem { color: #1290ff; color: color(display-p3 0.259 0.557 0.969) }
+	.ios .rep { color: #fe6064; color: color(display-p3 0.925 0.42 0.412) }
+	/* A little stronger than the other's, to show as much on lighter colors. */
+	.ios .bar .share {
+		box-shadow:
+			inset 0 calc(2.2 * var(--u)) calc(2.2 * var(--u)) rgb(255 255 255 / 0.55),
+			inset 0 calc(-2.5 * var(--u)) calc(4.5 * var(--u)) rgb(0 0 0 / 0.2);
+	}
 
 	@media (prefers-reduced-motion: reduce) {
 		.glass { --lead-time: 0s; --trail-time: 0s }
