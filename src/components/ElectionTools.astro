@@ -353,17 +353,13 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 	.glass { --lead-time: 320ms; --trail-time: 560ms }
 	.glass .tabs[data-going="left"] .pill { --left: var(--lead); --right: var(--trail) }
 
-	/* All the words are white, and the T. The bar keeps the parties' colours. */
+	/* The options and the T are white; the rest keeps its colours. */
 	.glass button,
-	.glass button[aria-selected="true"],
-	.glass .live,
-	.glass .bar .count,
-	.glass .bar .party,
-	.glass .line .majority { color: #fff }
+	.glass button[aria-selected="true"] { color: #fff }
 	.glass .logo { fill: #fff }
-	.glass .bar .line { background: #fff }
 	.glass button:focus-visible { outline-offset: calc(-3 * var(--u)); border-radius: calc(32 * var(--u)) }
 
+	.glass .live { color: #c8000a }
 	.glass .dem { color: #00558c }
 	.glass .rep { color: #bb1a20 }
 
