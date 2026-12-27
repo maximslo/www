@@ -1,15 +1,17 @@
 ---
 /**
- * The two election boxes, the glass one and the white one, in one tile: the
- * round button flips between them. The same chamber stays picked in both.
+ * The election boxes in one tile: the glass one, the white one, and the glass
+ * one with a flat red and blue. The round button goes through them. The same
+ * chamber stays picked in all.
  */
 import ElectionTools from "./ElectionTools.astro";
 ---
 
 <div class="versions" data-versions>
-	<div class="version"><ElectionTools glass white /></div>
+	<div class="version" data-shown><ElectionTools glass white /></div>
 	<div class="version"><ElectionTools flowers /></div>
-	<button type="button" aria-label="Version 1 of 2, show the other">
+	<div class="version"><ElectionTools glass white flat /></div>
+	<button type="button" aria-label="Version 1 of 3, show the next">
 		<span class="face" aria-hidden="true"><span>v1</span></span>
 	</button>
 </div>
@@ -18,18 +20,24 @@ import ElectionTools from "./ElectionTools.astro";
 	document.querySelectorAll<HTMLElement>("[data-versions]").forEach((versions) => {
 		const boxes = [...versions.querySelectorAll<HTMLElement>(".version")];
 		const flip = versions.querySelector<HTMLButtonElement>(":scope > button")!;
+		let shown = 0;
 		flip.addEventListener("click", () => {
-			const second = versions.toggleAttribute("data-second");
-			flip.querySelector(".face span")!.textContent = second ? "v2" : "v1";
-			flip.setAttribute("aria-label", `Version ${second ? 2 : 1} of 2, show the other`);
+			const last = shown;
+			shown = (shown + 1) % boxes.length;
+			boxes.forEach((box, index) => {
+				box.toggleAttribute("data-shown", index === shown);
+				box.toggleAttribute("data-last", index === last);
+			});
+			flip.querySelector(".face span")!.textContent = `v${shown + 1}`;
+			flip.setAttribute("aria-label", `Version ${shown + 1} of ${boxes.length}, show the next`);
 		});
-		// What's picked in one is picked in the other.
+		// What's picked in one is picked in the others.
 		const tabs = boxes.map((box) => [...box.querySelectorAll<HTMLElement>("[role=tab]")]);
 		const picked = (tab: HTMLElement) => tab.getAttribute("aria-selected") === "true";
-		tabs.forEach((own, side) => {
+		tabs.forEach((own) => {
 			const watch = new MutationObserver(() => {
-				const other = tabs[1 - side][own.findIndex(picked)];
-				if (other && !picked(other)) other.click();
+				const index = own.findIndex(picked);
+				for (const others of tabs) if (others[index] && !picked(others[index])) others[index].click();
 			});
 			own.forEach((tab) => watch.observe(tab, { attributes: true, attributeFilter: ["aria-selected"] }));
 		});
@@ -43,12 +51,11 @@ import ElectionTools from "./ElectionTools.astro";
 		inset: 0;
 	}
 
-	/* The second fades in over the first, which only then goes: fading both
-	   would let the page show through. */
-	.version { transition: opacity 250ms ease, visibility 0s }
-	.version:nth-child(2) { opacity: 0; visibility: hidden; transition-delay: 0s, 250ms }
-	[data-second] .version:nth-child(2) { opacity: 1; visibility: visible; transition-delay: 0s }
-	[data-second] .version:nth-child(1) { visibility: hidden; transition-delay: 0s, 250ms }
+	/* The next fades in over the last, which only then goes: fading both would
+	   let the page show through. */
+	.version { opacity: 0; visibility: hidden }
+	.version[data-last] { z-index: 1; opacity: 1; transition: visibility 0s 250ms }
+	.version[data-shown] { z-index: 2; opacity: 1; visibility: visible; transition: opacity 250ms ease }
 
 	/* The chat's new chat button (AskMe's .ask-new), in the opposite corner: as
 	   big, and as far in. In the tile's units, 880 across, because its
@@ -56,6 +63,7 @@ import ElectionTools from "./ElectionTools.astro";
 	.versions { container-type: inline-size }
 
 	button {
+		z-index: 3;
 		--u: calc(100cqw / 880);
 		--size: calc(68.4 * var(--u));
 		position: absolute;
@@ -103,6 +111,6 @@ import ElectionTools from "./ElectionTools.astro";
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.version, .face span { transition: none }
+		.version[data-shown], .version[data-last], .face span { transition: none }
 	}
 </style>
