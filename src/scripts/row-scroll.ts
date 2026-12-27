@@ -10,7 +10,7 @@
  * sliding under the cursor mid-swipe doesn't stop the row.
  */
 
-import { enlargeCard } from "./keepsakes-card";
+import { enlargeItems } from "./keepsakes-card";
 import { sharpenItems } from "./keepsakes-sharpen";
 
 // A pause this long between wheel events means a new gesture.
@@ -163,9 +163,10 @@ if (stage) {
 			carousel.before(group("above", parts.slice(0, split)));
 			carousel.after(group("below", parts.slice(split + 1)));
 		}
-		// What's left behind the card is the tile's own background: pink, or the
+		// What's left behind the item is the tile's own background: pink, or the
 		// table the phone is on.
-		enlargeCard(page, carousel, [...page.querySelectorAll(frame.dataset.framing === "screen" ? ".group, .carousel" : ".phone")]);
+		if (frame.dataset.framing === "screen") enlargeItems(page, carousel, [...page.querySelectorAll(".group, .carousel")]);
+		else enlargeItems(page, carousel, [...page.querySelectorAll(".phone")], "card");
 		sharpenItems(page, carousel);
 
 		let carouselHasIt = false;
