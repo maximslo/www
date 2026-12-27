@@ -35,7 +35,7 @@ const VARIATIONS: { name: string; note: string; look: string; kind?: Kind; slabs
 	{ name: "The title is the switch", note: "The chamber's name is the heading. Tap it for the next one.", look: "title", kind: "cycle", slabs: [CARD] },
 	// The shader draws each slab straight from the photo, so the switch is cut
 	// into the card, not laid over its glass.
-	{ name: "Switch inside", note: "The switch above the bar, cut into the card so it's still one layer. Blue and red numbers, as on the site.", look: "inside", slabs: [CARD, [137.5, 337, 610, 92, 46, 2, 0.05]] },
+	{ name: "Switch inside", note: "The switch above the bar, cut into the card so it's still one layer. Press or drag it: the selection lifts into a glass lens.", look: "inside", slabs: [CARD, [137.5, 337, 610, 92, 46, 2, 0.05]] },
 	{ name: "Like your references", note: "White numbers, dimmer white for the rest, flat patches for buttons. Only the bar has colour.", look: "plain", slabs: [CARD] },
 ];
 
@@ -81,7 +81,7 @@ const TONES = [["dark", "Dark"], ["clear", "Clear, dimmed"], ["light", "Light"],
 		<main>
 			<figure>
 				<div class="tile"><ElectionTools glass /></div>
-				<figcaption><b>0</b> <strong>On the site now</strong><span>For comparison. A glass selection in a tinted track on a glass card. The controls don't change this one.</span></figcaption>
+				<figcaption><b>0</b> <strong>On the site now</strong><span>Press or drag the switch: it lifts into a glass lens, then lies flat again. The controls above don't change this one.</span></figcaption>
 			</figure>
 			{
 				VARIATIONS.map(({ name, note, look, kind = "tabs", slabs }, n) => (
@@ -119,6 +119,8 @@ const TONES = [["dark", "Dark"], ["clear", "Clear, dimmed"], ["light", "Light"],
 
 <script is:inline define:vars={{ CHAMBERS }}>window.CHAMBERS = CHAMBERS;</script>
 <script>
+	import { glassSwitch } from "../scripts/glass-switch";
+
 	type Chamber = { label: string; total: number; majority: number; dem: number; rep: number };
 	const CHAMBERS = (window as unknown as { CHAMBERS: Chamber[] }).CHAMBERS;
 	const still = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -157,7 +159,12 @@ const TONES = [["dark", "Dark"], ["clear", "Clear, dimmed"], ["light", "Light"],
 			};
 			step();
 		};
-		buttons.forEach((button, i) => button.addEventListener("click", () => pick(i)));
+		// Number 12's switch is iOS's: flat, until it's touched.
+		if (tile.classList.contains("inside")) glassSwitch({
+			list: tile.querySelector<HTMLElement>(".tabs")!, tabs: buttons, tile, scene: tile.querySelector("canvas")!,
+			host: tile.querySelector<HTMLElement>(".box")!, inset: 0, outset: 8, first: 1, pick,
+		});
+		else buttons.forEach((button, i) => button.addEventListener("click", () => pick(i)));
 		next?.addEventListener("click", () => pick((at + 1) % 3));
 		pick(1, true);
 	}
@@ -410,6 +417,10 @@ const TONES = [["dark", "Dark"], ["clear", "Clear, dimmed"], ["light", "Light"],
 	.inside .box { --d: #3391e0; --r: #ee4a45 }
 	body:is([data-tone="light"], [data-tone="now"]) .inside .box { --d: #00558c; --r: #bb1a20 }
 	.inside .tabs { left: calc(46 * var(--u)); width: calc(594 * var(--u)) }
+	.inside .tabs { touch-action: pan-y; cursor: pointer }
+	.inside button { touch-action: inherit }
+	.inside .pick { opacity: calc(1 - var(--lift, 0)) }
+	.inside [data-lifted] .pick { transition: none }
 	body[data-tone="now"] :is(.inside, .plain) .majority { color: #10131a }
 	body[data-tone="now"] :is(.inside, .plain) .line { background: #10131a }
 

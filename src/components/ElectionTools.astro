@@ -70,6 +70,8 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 </div>
 
 <script>
+	import { glassSwitch } from "../scripts/glass-switch";
+
 	// The bar's own transition, so the numbers land with it.
 	const DURATION = 600;
 	const bezier = (a: number, b: number, t: number) => 3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t * t * b + t ** 3;
@@ -89,6 +91,7 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 		const list = tools.querySelector<HTMLElement>("[role=tablist]")!;
 		const tabs = [...list.querySelectorAll<HTMLElement>("[role=tab]")];
 		const counts = [...tools.querySelectorAll<HTMLElement>(".count")];
+		const scene = tools.querySelector<HTMLImageElement>(".scene");
 		let frame = 0;
 		const count = (to: number[]) => {
 			cancelAnimationFrame(frame);
@@ -108,9 +111,8 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 				tab.setAttribute("aria-selected", String(i === index));
 				tab.tabIndex = i === index ? 0 : -1;
 			});
-			// The glass tab stretches towards where it's going.
-			list.dataset.going = index < Number(list.style.getPropertyValue("--at")) ? "left" : "right";
-			list.style.setProperty("--at", String(index));
+			// The glass one's switch moves itself.
+			if (!scene) list.style.setProperty("--at", String(index));
 			// The styles move the bar and the tab from wherever they are.
 			tools.style.cssText = looks[index].style;
 			count(looks[index].counts);
@@ -118,14 +120,20 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 			tools.querySelector(".bar")!.setAttribute("aria-label", looks[index].summary);
 			tools.querySelector("[role=tabpanel]")!.setAttribute("aria-labelledby", tabs[index].id);
 		};
-		tabs.forEach((tab, index) => tab.addEventListener("click", () => pick(index)));
+		const glass = scene && glassSwitch({
+			list, tabs, tile: tools, scene, host: tools.querySelector<HTMLElement>(".card")!,
+			inset: 6, outset: 0,
+			first: tabs.findIndex((tab) => tab.ariaSelected === "true"), pick,
+		});
+		const go = glass ? glass.go : pick;
+		if (!glass) tabs.forEach((tab, index) => tab.addEventListener("click", () => pick(index)));
 		list.addEventListener("keydown", (event) => {
 			const at = tabs.indexOf(document.activeElement as HTMLElement);
 			const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: tabs.length - 1 }[event.key];
 			if (at < 0 || to === undefined) return;
 			event.preventDefault();
 			const index = (to + tabs.length) % tabs.length;
-			pick(index);
+			go(index);
 			tabs[index].focus();
 		});
 	});
@@ -323,11 +331,15 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 		border-radius: calc(38 * var(--u));
 		/* Its flat tint is the pill's outer shadow, trimmed to this shape. */
 		overflow: hidden;
+		/* Sideways is the lens's, up and down still scrolls. */
+		touch-action: pan-y;
+		cursor: pointer;
 	}
 
 	/* A clear opening in the tint: the card's own glass, with the card's rim,
 	   not a second layer on top. Its two ends move at their own pace, so it
-	   stretches on the way and settles back. */
+	   stretches on the way and settles back. That's without the lens
+	   (glass-switch.ts), which takes over the rim while it's up. */
 	.glass .pill {
 		/* Inside the track with a margin all round, like a switch. */
 		--slot: calc((100% - 12 * var(--u)) / 3);
@@ -341,9 +353,9 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 		box-shadow:
 			0 0 0 calc(600 * var(--u)) rgb(40 50 70 / 0.13),
 			/* Crisp, not blurred: Safari spreads a blur over the whole inside. */
-			inset 0 0 0 max(0.5px, calc(1.2 * var(--u))) rgb(255 255 255 / 0.55),
-			inset 0 calc(1.6 * var(--u)) 0 rgb(255 255 255 / 0.3),
-			inset 0 calc(-1.6 * var(--u)) 0 rgb(255 255 255 / 0.3);
+			inset 0 0 0 max(0.5px, calc(1.2 * var(--u))) rgb(255 255 255 / calc(0.55 * (1 - var(--lift, 0)))),
+			inset 0 calc(1.6 * var(--u)) 0 rgb(255 255 255 / calc(0.3 * (1 - var(--lift, 0)))),
+			inset 0 calc(-1.6 * var(--u)) 0 rgb(255 255 255 / calc(0.3 * (1 - var(--lift, 0))));
 		transition: left var(--left), right var(--right);
 		--lead: var(--lead-time) cubic-bezier(0.2, 0.9, 0.3, 1);
 		--trail: var(--trail-time) cubic-bezier(0.5, 0, 0.2, 1.12);
@@ -352,6 +364,9 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 	}
 	.glass { --lead-time: 320ms; --trail-time: 560ms }
 	.glass .tabs[data-going="left"] .pill { --left: var(--lead); --right: var(--trail) }
+
+	.glass .tabs[data-lifted] .pill { transition: none }
+	.glass button { touch-action: inherit }
 
 	/* The options are white. */
 	.glass button,
