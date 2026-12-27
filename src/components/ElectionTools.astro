@@ -11,9 +11,11 @@
  * The glass itself is in the picture (election-glass.jpg), its edges bending
  * the flowers behind it: Safari can't do that to a live page. `white` has its
  * quiet parts (LIVE, the T, the majority's mark) in faded white, not grey.
+ * `live` leaves its glass to the page, which draws it on the canvas and sends
+ * that a "redrawn" (glass-match.astro).
  * `flowers` is the plain white box over the same picture, as a squircle.
  */
-const { glass = false, white = false, flowers = false } = Astro.props as { glass?: boolean; white?: boolean; flowers?: boolean };
+const { glass = false, white = false, flowers = false, live = false } = Astro.props as { glass?: boolean; white?: boolean; flowers?: boolean; live?: boolean };
 // They can all be on the page.
 const id = `election${glass ? "-glass" : ""}${white ? "-white" : ""}${flowers ? "-flowers" : ""}`;
 const CHAMBERS = [
@@ -47,7 +49,8 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 ---
 
 <div class:list={["tools", { glass, white, flowers }]} data-election-tools data-looks={JSON.stringify(looks)} style={looks[FIRST].style}>
-	{(glass || flowers) && <img class="scene" src={glass ? "/images/election-glass.jpg" : "/images/election-flowers.jpg"} alt="" width="1760" height="1706" loading="lazy" decoding="async" draggable="false" />}
+	{live && <canvas class="scene" aria-hidden="true" />}
+	{!live && (glass || flowers) && <img class="scene" src={glass ? "/images/election-glass.jpg" : "/images/election-flowers.jpg"} alt="" width="1760" height="1706" loading="lazy" decoding="async" draggable="false" />}
 	<div class="card" style={flowers && `--outline: ${outline}`}>
 		<span class="live">LIVE</span>
 		{/* The Times' T, from Simple Icons: the closest to the picture's. The viewBox is the shape's full outline, so nothing is cropped. */}
@@ -100,7 +103,7 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 		const list = tools.querySelector<HTMLElement>("[role=tablist]")!;
 		const tabs = [...list.querySelectorAll<HTMLElement>("[role=tab]")];
 		const counts = [...tools.querySelectorAll<HTMLElement>(".count")];
-		const scene = tools.querySelector<HTMLImageElement>(".glass > .scene");
+		const scene = tools.querySelector<HTMLImageElement | HTMLCanvasElement>(".glass > .scene");
 		let frame = 0;
 		const count = (to: number[]) => {
 			cancelAnimationFrame(frame);
@@ -131,7 +134,9 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 		};
 		const glass = scene && glassSwitch({
 			list, tabs, tile: tools, scene, host: tools.querySelector<HTMLElement>(".card")!,
-			inset: 6, outset: 0, rest: true, pull: [120, 110],
+			inset: 6, outset: 0, rest: true,
+			// A picture with lines in it would fold over, reached for that far.
+			pull: scene instanceof HTMLImageElement ? [120, 110] : undefined,
 			first: tabs.findIndex((tab) => tab.ariaSelected === "true"), pick,
 		});
 		const go = glass ? glass.go : pick;

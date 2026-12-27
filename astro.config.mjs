@@ -19,8 +19,8 @@ export default defineConfig({
   integrations: [
     sitemap({
       // 404 is an error page, not a real destination — leave it out of the
-      // sitemap search engines crawl from. The glass lab is just for trying things out.
-      filter: (page) => !page.endsWith('/404/') && !page.endsWith('/glass-lab/'),
+      // sitemap search engines crawl from. The glass pages are just for trying things out.
+      filter: (page) => !page.endsWith('/404/') && !/\/glass-(lab|match)\/$/.test(page),
     }),
   ],
 });

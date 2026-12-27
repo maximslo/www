@@ -351,8 +351,13 @@ export function glassSwitch({ list, tabs, tile, scene, host, inset, outset, firs
 
 	// Lying still it's drawn once, so again when what it copied has changed.
 	if (rest) {
-		const again = () => gl && !moving && land();
+		let queued = 0;
+		const again = () => {
+			cancelAnimationFrame(queued);
+			queued = requestAnimationFrame(() => gl && !moving && land());
+		};
 		new ResizeObserver(again).observe(list);
+		scene.addEventListener("redrawn", again);
 		document.fonts.addEventListener("loadingdone", again);
 	}
 
