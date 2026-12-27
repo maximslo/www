@@ -3,7 +3,8 @@
  * the tile, edge to edge, from just above "Keepsakes" to just under "You
  * Went!". A click on "You Went!" or the chat button on it zooms out to the
  * whole phone on its table; the same again, or a click on the table, or Esc,
- * and it's back. `closeOnly` is just the first, with everything a bit bigger.
+ * and it's back. `closeOnly` is just the first, with a smaller
+ * carousel and everything else a bit bigger.
  *
  * It's one layout for both, the close one, and the phone is scaled down from
  * there: everything the mock has is sized in rem, and changing that would lay
@@ -12,9 +13,11 @@
 
 // The mock's rem zoomed out, 1.42% of the tile, against 100% / 39 close up.
 const SCALE = 0.5538;
-// `closeOnly`: how much bigger the items are (any more and the next ones don't
-// peek in at the sides), and everything else.
-const ITEMS = 1.12;
+// `closeOnly`: the carousel's size, so the small items at both ends show whole
+// whichever's in the middle, with a bit less between them (the mock's 2.3rem).
+// And how much bigger everything else is.
+const ITEMS = 0.84;
+const GAP = 1.8;
 const REST = 1.13;
 const DURATION = 850;
 const EASING = "cubic-bezier(0.5, 0, 0.1, 1)";
@@ -74,7 +77,8 @@ const CLOSE_ONLY = `
 	.bg { display: none }
 	html:not([data-out]) .group.above { transform: translateY(-.335rem) scale(.915) }
 	html:not([data-out]) .group.below { transform: translateY(2.02rem) scale(.8757) }
-	html:not([data-out]) .carousel { translate: 0 2.176rem; scale: ${ITEMS} }
+	/* Still as wide as the tile once it's scaled. */
+	html:not([data-out]) .carousel { left: ${50 - 50 / ITEMS}%; width: ${100 / ITEMS}%; translate: 0 2.176rem; scale: ${ITEMS} }
 	.bar { top: ${71.8 - 3.6 * REST}rem; height: ${7.2 * REST}rem; border-radius: ${3.6 * REST}rem }`;
 
 export function zoomable(page: Document, carousel: HTMLElement, onSettled: () => void, closeOnly: boolean) {
@@ -110,6 +114,10 @@ export function zoomable(page: Document, carousel: HTMLElement, onSettled: () =>
 		grow(below.querySelector<HTMLElement>(".chat")!, 38.2, 71.8);
 		// For the mock's own sums: how far a drag moves the carousel.
 		root.dataset.zoom = String(ITEMS);
+		root.dataset.gap = String(GAP);
+		// How far out items are drawn.
+		root.dataset.reach = String(1 / ITEMS);
+		(page.defaultView as Window & { draw?: () => void }).draw?.();
 		return { isOut: () => false, scale: () => ITEMS };
 	}
 

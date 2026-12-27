@@ -105,7 +105,7 @@ img,svg{display:block}
   </main>
 </div>
 <script>
-const c=document.querySelector('.carousel'),COUNT=c.children.length,GAP=2.3;
+const c=document.querySelector('.carousel'),COUNT=c.children.length;
 let pos=[...c.children].findIndex(e=>'start' in e.dataset);
 // a second copy of the set keeps both edges filled while items wrap around
 [...c.children].forEach(e=>{const k=e.cloneNode(true);k.setAttribute('aria-hidden','true');c.append(k)});
@@ -114,12 +114,12 @@ const mod=(a,n)=>((a%n)+n)%n;
 const scale=u=>.56+.44/(1+1.4*u*u);          // 1 in the middle, .74 next to it, .63 at the edge
 let pitch=10;                                // rem between the two items around the centre
 function draw(){
-  const f=Math.floor(pos),t=pos-f,row=[];
+  const f=Math.floor(pos),t=pos-f,row=[],GAP=+document.documentElement.dataset.gap||2.3;
   for(let k=f-N/2+1;k<=f+N/2;k++){const it=items[mod(k,N)],s=scale(k-pos);row.push({it,s,w:it.w*s,d:k-pos})}
   let x=0;row.forEach((o,i)=>{if(i)x+=row[i-1].w/2+GAP+o.w/2;o.x=x});
   const i=N/2-1;pitch=row[i+1].x-row[i].x;const mid=row[i].x+pitch*t;
   for(const o of row){const X=o.x-mid,e=o.it.el.style;
-    e.visibility=Math.abs(X)-o.w>21?'hidden':'visible';e.zIndex=100-Math.round(Math.abs(o.d)*10);
+    e.visibility=Math.abs(X)-o.w>21*(document.documentElement.dataset.reach||1)?'hidden':'visible';e.zIndex=100-Math.round(Math.abs(o.d)*10);
     e.transform=`translate(-50%,-50%) translateX(${X.toFixed(3)}rem) scale(${o.s.toFixed(4)}) rotate(${o.it.r})`}
 }
 const rem=()=>parseFloat(getComputedStyle(document.documentElement).fontSize)*(document.documentElement.dataset.zoom||1);
