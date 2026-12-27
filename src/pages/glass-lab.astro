@@ -19,7 +19,7 @@ const T = "M21.272 14.815h-.098a7.63 7.63 0 0 1-4.363 4.483v-4.483l2.444-2.182l-
 
 // Slabs of glass, in the tile's 880 by 853: x, y, width, height, corner,
 // exponent and, if it isn't the usual 0.22, how dark a shadow.
-const CARD = [99.5, 236.5, 686, 360, 180, 5];
+const CARD = [99.5, 223, 686, 406, 170, 5];
 type Kind = "tabs" | "cycle";
 const VARIATIONS: { name: string; note: string; look: string; kind?: Kind; slabs: number[][] }[] = [
 	{ name: "Soft fill", note: "No track. The selected option is a faint flat patch on the same sheet: Apple's way.", look: "fill", slabs: [CARD] },
@@ -29,14 +29,14 @@ const VARIATIONS: { name: string; note: string; look: string; kind?: Kind; slabs
 	{ name: "Underline", note: "A short bar slides under the selected option.", look: "underline", slabs: [CARD] },
 	{ name: "Darker patch", note: "A flat track with a darker selection, as in your Command / Inbox picture.", look: "dark", slabs: [CARD] },
 	{ name: "Built into the card", note: "The options are the card's bottom edge, split by hairlines.", look: "band", slabs: [CARD] },
-	{ name: "Switch below", note: "Two separate pieces of glass, side by side, never stacked.", look: "below", slabs: [[99.5, 206, 686, 290, 145, 5], [152, 520, 581, 92, 46, 2]] },
+	{ name: "Switch below", note: "Two separate pieces of glass, side by side, never stacked.", look: "below", slabs: [[99.5, 223, 686, 290, 145, 5], [152, 537, 581, 92, 46, 2]] },
 	{ name: "Only the switch is glass", note: "No card. The numbers sit on the photo.", look: "bare", slabs: [[142.5, 548, 595, 92, 46, 2]] },
 	{ name: "Live Activity", note: "Lock Screen proportions and margins. No selector: tap the card for the next one.", look: "activity", kind: "cycle", slabs: [[69, 266, 742, 320, 88, 3]] },
 	{ name: "The title is the switch", note: "The chamber's name is the heading. Tap it for the next one.", look: "title", kind: "cycle", slabs: [CARD] },
 	// The shader draws each slab straight from the photo, so the switch is cut
 	// into the card, not laid over its glass.
-	{ name: "Switch inside", note: "The switch above the bar, cut into the card so it's still one layer. Blue and red numbers, as on the site.", look: "inside", slabs: [[99.5, 223, 686, 406, 170, 5], [137.5, 337, 610, 92, 46, 2, 0.05]] },
-	{ name: "Like your references", note: "White numbers, dimmer white for the rest, flat patches for buttons. Only the bar has colour.", look: "plain", slabs: [[99.5, 229, 686, 394, 170, 5]] },
+	{ name: "Switch inside", note: "The switch above the bar, cut into the card so it's still one layer. Blue and red numbers, as on the site.", look: "inside", slabs: [CARD, [137.5, 337, 610, 92, 46, 2, 0.05]] },
+	{ name: "Like your references", note: "White numbers, dimmer white for the rest, flat patches for buttons. Only the bar has colour.", look: "plain", slabs: [CARD] },
 ];
 
 // A squircle as a polygon: width, height, corner, exponent.
@@ -47,7 +47,7 @@ const squircle = (w: number, h: number, corner: number[], n: number) => {
 	return `polygon(${points.map(([x, y]) => `${((x / w) * 100).toFixed(2)}% ${((y / h) * 100).toFixed(2)}%`).join(",")})`;
 };
 // The card's, for the one whose options run to its edge, and the site's tiles'.
-const outline = squircle(686, 360, [180, 180], 5);
+const outline = squircle(686, 406, [170, 170], 5);
 const tile = squircle(880, 853, [440, 426.5], 6.4);
 
 const BACKGROUNDS = [["flowers-soft", "Soft flowers"], ["flowers-sharp", "Sharp flowers"], ["night", "Night"]];
@@ -347,17 +347,17 @@ const TONES = [["dark", "Dark"], ["clear", "Clear, dimmed"], ["light", "Light"],
 	body[data-tone="light"] { --ink: #10131a; --quiet: rgb(16 19 26 / .62); --fill: rgb(16 19 26 / .1); --sunk: rgb(16 19 26 / .08); --hair: rgb(16 19 26 / .14); --on: #fff; --d: #005f99; --r: #be1c23 }
 	body[data-tone="now"] { --quiet: rgb(255 255 255 / .8); --fill: rgb(255 255 255 / .34); --d: #00558c; --r: #bb1a20 }
 
-	.box { --u: calc(100cqw / 880); --move: 480ms cubic-bezier(.3, .9, .3, 1); position: absolute; left: calc(99.5 * var(--u)); top: calc(236.5 * var(--u)); width: calc(686 * var(--u)); height: calc(360 * var(--u)); color: var(--ink); font-family: Franklin, "Helvetica Neue", Helvetica, Arial, sans-serif }
+	.box { --u: calc(100cqw / 880); --move: 480ms cubic-bezier(.3, .9, .3, 1); position: absolute; left: calc(99.5 * var(--u)); top: calc(223 * var(--u)); width: calc(686 * var(--u)); height: calc(406 * var(--u)); color: var(--ink); font-family: Franklin, "Helvetica Neue", Helvetica, Arial, sans-serif }
 	.box > *, .bar > *, .pick { position: absolute }
-	.box .live { left: calc(50 * var(--u)); top: calc(36.5 * var(--u)); font-size: calc(26.5 * var(--u)); font-weight: 800; letter-spacing: .035em; color: var(--tag) }
-	.box .logo { left: calc(606 * var(--u)); top: calc(36 * var(--u)); width: calc(26 * var(--u)); fill: var(--tag); overflow: visible }
+	.box .live { left: calc(50 * var(--u)); top: calc(56 * var(--u)); font-size: calc(26.5 * var(--u)); font-weight: 800; letter-spacing: .035em; color: var(--tag) }
+	.box .logo { left: calc(606 * var(--u)); top: calc(52 * var(--u)); width: calc(26 * var(--u)); fill: var(--tag); overflow: visible }
 
-	.lab .tabs { left: calc(45 * var(--u)); top: calc(104 * var(--u)); width: calc(596 * var(--u)); height: calc(76 * var(--u)); display: grid; grid-template-columns: repeat(3, 1fr) }
+	.lab .tabs { left: calc(45 * var(--u)); top: calc(122 * var(--u)); width: calc(596 * var(--u)); height: calc(76 * var(--u)); display: grid; grid-template-columns: repeat(3, 1fr) }
 	.lab .pick { inset-block: 0; left: 0; width: calc(100% / 3); border-radius: calc(38 * var(--u)); transform: translateX(calc(var(--at) * 100%)); transition: transform var(--move) }
 	.lab button { position: relative; margin: 0; padding: 0; border: 0; background: none; color: var(--label); font: 500 calc(29.3 * var(--u)) / 1 "Tools Geist", system-ui, sans-serif; letter-spacing: -.02em; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: color 200ms, opacity 200ms }
 	.lab button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: calc(38 * var(--u)) }
 
-	.lab .bar { left: calc((153.5 + var(--give)) * var(--u)); right: calc((158.5 + var(--give)) * var(--u)); top: calc(258 * var(--u)); height: calc(29.5 * var(--u)); border-radius: calc(15 * var(--u)); background: var(--fill); transition: left var(--move), right var(--move) }
+	.lab .bar { left: calc((153.5 + var(--give)) * var(--u)); right: calc((158.5 + var(--give)) * var(--u)); top: calc(290 * var(--u)); height: calc(29.5 * var(--u)); border-radius: calc(15 * var(--u)); background: var(--fill); transition: left var(--move), right var(--move) }
 	.lab .share { inset-block: 0; transition: width var(--move) }
 	.lab .share.dem { left: 0; width: var(--dem); background: var(--d); border-radius: calc(15 * var(--u)) 0 0 calc(15 * var(--u)) }
 	.lab .share.rep { right: 0; width: var(--rep); background: var(--r); border-radius: 0 calc(15 * var(--u)) calc(15 * var(--u)) 0 }
@@ -390,16 +390,14 @@ const TONES = [["dark", "Dark"], ["clear", "Clear, dimmed"], ["light", "Light"],
 	.band .tabs { left: 0; top: auto; bottom: 0; width: 100%; height: calc(104 * var(--u)); border-top: max(1px, calc(1.5 * var(--u))) solid var(--hair) }
 	.band .pick { border-radius: 0; background: var(--fill) }
 	.band button + button { border-left: max(1px, calc(1.5 * var(--u))) solid var(--hair) }
-	.band .bar { top: calc(150 * var(--u)) }
+	.band .bar { top: calc(184 * var(--u)) }
 
 	/* 8 and 9: the switch is its own piece of glass. */
-	.below .box { top: calc(206 * var(--u)); height: calc(406 * var(--u)) }
 	.below .bar { top: calc(174 * var(--u)) }
 	.below .tabs { left: calc(60.5 * var(--u)); top: calc(322 * var(--u)); width: calc(565 * var(--u)) }
-	.bare .tabs { left: calc(51 * var(--u)); top: calc(319.5 * var(--u)); width: calc(579 * var(--u)) }
+	.bare .tabs { left: calc(51 * var(--u)); top: calc(333 * var(--u)); width: calc(579 * var(--u)) }
 	.below .pick, .bare .pick, .inside .pick { background: var(--fill) }
-	.bare .box { top: calc(236.5 * var(--u)) }
-	.bare .bar { top: calc(190 * var(--u)) }
+	.bare .bar { top: calc(203 * var(--u)) }
 	/* On the bright photos its words are dark; only the switch follows the glass. */
 	body:not([data-bg="night"]) .bare .box { --tag: rgb(40 50 70 / .28); --d: #00558c; --r: #bb1a20 }
 	body:not([data-bg="night"]) .bare .majority { color: #10131a }
@@ -407,38 +405,28 @@ const TONES = [["dark", "Dark"], ["clear", "Clear, dimmed"], ["light", "Light"],
 	body[data-bg="night"] .bare .box { --tag: rgb(255 255 255 / .28); --d: #4ba6f7; --r: #ff665e }
 	body[data-bg="night"] .bare .majority { color: #fff }
 	body[data-bg="night"] .bare .line { background: #fff }
-	.bare .live, .bare .logo { top: calc(20 * var(--u)) }
 
 	/* 12: 8's switch, in the card with the same margin at both sides. */
-	.inside .box { top: calc(223 * var(--u)); height: calc(406 * var(--u)); --d: #3391e0; --r: #ee4a45 }
+	.inside .box { --d: #3391e0; --r: #ee4a45 }
 	body:is([data-tone="light"], [data-tone="now"]) .inside .box { --d: #00558c; --r: #bb1a20 }
-	.inside .tabs { left: calc(46 * var(--u)); top: calc(122 * var(--u)); width: calc(594 * var(--u)) }
-	.inside .bar { top: calc(290 * var(--u)) }
-	.inside .live { top: calc(56 * var(--u)) }
-	.inside .logo { top: calc(52 * var(--u)) }
+	.inside .tabs { left: calc(46 * var(--u)); width: calc(594 * var(--u)) }
 	body[data-tone="now"] :is(.inside, .plain) .majority { color: #10131a }
 	body[data-tone="now"] :is(.inside, .plain) .line { background: #10131a }
 
 	/* 13: three flat buttons and white type, like Sonos's on the Lock Screen. */
-	.plain .box { top: calc(229 * var(--u)); height: calc(394 * var(--u)) }
-	.plain .tabs { left: calc(38 * var(--u)); top: calc(112 * var(--u)); width: calc(610 * var(--u)); gap: calc(12 * var(--u)) }
+	.plain .tabs { left: calc(38 * var(--u)); width: calc(610 * var(--u)); gap: calc(12 * var(--u)) }
 	.plain button { border-radius: calc(38 * var(--u)); background: color-mix(in srgb, var(--fill) 55%, transparent) }
 	.plain .pick { width: calc((100% - 24 * var(--u)) / 3); background: var(--fill); transform: translateX(calc(var(--at) * (100% + 12 * var(--u)))) }
-	.plain .bar { top: calc(277 * var(--u)) }
 	.plain .count:is(.dem, .rep) { color: var(--ink) }
 	.plain .party:is(.dem, .rep), .plain .majority { color: var(--quiet) }
-	.plain .live { top: calc(56 * var(--u)) }
-	.plain .logo { top: calc(52 * var(--u)) }
-	.below .live { top: calc(62.5 * var(--u)) }
-	.below .logo { top: calc(62 * var(--u)) }
 
 	/* 10: 371 by 160 points on a Lock Screen, 14 of margin; 2 units a point. */
 	.activity .box { left: calc(69 * var(--u)); top: calc(266 * var(--u)); width: calc(742 * var(--u)); height: calc(320 * var(--u)) }
 	.activity .next { position: absolute; inset: 0; border-radius: calc(80 * var(--u)) }
-	.activity .chamber { position: absolute; left: calc(36 * var(--u)); top: calc(32 * var(--u)); font: 700 calc(42 * var(--u)) / 1 Franklin, sans-serif; letter-spacing: 0 }
-	.activity .live { left: auto; right: calc(82 * var(--u)); top: calc(39 * var(--u)) }
-	.activity .logo { left: auto; right: calc(38 * var(--u)); top: calc(33 * var(--u)) }
-	.activity .bar { left: calc((150 + var(--give)) * var(--u)); right: calc((150 + var(--give)) * var(--u)); top: calc(178 * var(--u)) }
+	.activity .chamber { position: absolute; left: calc(36 * var(--u)); top: calc(49 * var(--u)); font: 700 calc(42 * var(--u)) / 1 Franklin, sans-serif; letter-spacing: 0 }
+	.activity .live { left: auto; right: calc(82 * var(--u)) }
+	.activity .logo { left: auto; right: calc(38 * var(--u)) }
+	.activity .bar { left: calc((150 + var(--give)) * var(--u)); right: calc((150 + var(--give)) * var(--u)); top: calc(194 * var(--u)) }
 	.activity .chevrons { display: none }
 	.activity .dots { left: 50%; bottom: calc(20 * var(--u)); display: flex; gap: calc(9 * var(--u)); transform: translateX(-50%) }
 	.activity .majority { top: calc(100% + 9 * var(--u)) }
@@ -446,7 +434,7 @@ const TONES = [["dark", "Dark"], ["clear", "Clear, dimmed"], ["light", "Light"],
 	.dots i.on { opacity: 1 }
 
 	/* 11: the heading. */
-	.title .next { position: absolute; left: calc(38 * var(--u)); top: calc(84 * var(--u)); padding: calc(12 * var(--u)); display: flex; gap: calc(14 * var(--u)); align-items: center }
+	.title .next { position: absolute; left: calc(38 * var(--u)); top: calc(112 * var(--u)); padding: calc(12 * var(--u)); display: flex; gap: calc(14 * var(--u)); align-items: center }
 	.title .chamber { font: 700 calc(56 * var(--u)) / 1 Franklin, sans-serif; letter-spacing: -.01em }
 	.chevrons { width: calc(18 * var(--u)); height: calc(30 * var(--u)); opacity: .7; background: linear-gradient(currentColor, currentColor); clip-path: polygon(50% 0, 100% 36%, 0 36%, 50% 0, 50% 100%, 0 64%, 100% 64%, 50% 100%) }
 
