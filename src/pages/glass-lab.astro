@@ -34,7 +34,8 @@ const VARIATIONS: { name: string; note: string; look: string; kind?: Kind; slabs
 	{ name: "The title is the switch", note: "The chamber's name is the heading. Tap it for the next one.", look: "title", kind: "cycle", slabs: [CARD] },
 	// The shader draws each slab straight from the photo, so the switch is cut
 	// into the card, not laid over its glass.
-	{ name: "Switch inside", note: "Number 8 with the switch in the card. It's cut into the glass, so it's still one layer.", look: "inside", slabs: [[99.5, 216, 686, 420, 170, 5], [137.5, 506, 610, 92, 46, 2]] },
+	{ name: "Switch inside", note: "The switch above the bar, cut into the card so it's still one layer. The site's colours: white options, quiet LIVE and T, blue and red numbers.", look: "inside", slabs: [[99.5, 223, 686, 406, 170, 5], [137.5, 337, 610, 92, 46, 2]] },
+	{ name: "Like your references", note: "White for what matters, dimmer white for the rest, flat patches for buttons. Only the bar has colour.", look: "plain", slabs: [[99.5, 229, 686, 394, 170, 5]] },
 ];
 
 // A squircle as a polygon: width, height, corner, exponent.
@@ -402,12 +403,29 @@ const TONES = [["dark", "Dark"], ["clear", "Clear, dimmed"], ["light", "Light"],
 	body[data-bg="night"] .bare .line { background: #fff }
 	.bare .live, .bare .logo { top: calc(20 * var(--u)) }
 
-	/* 12: 8's switch, in the card with the same margin at the sides and below. */
-	.inside .box { top: calc(216 * var(--u)); height: calc(420 * var(--u)) }
-	.inside .bar { top: calc(176 * var(--u)) }
-	.inside .tabs { left: calc(46 * var(--u)); top: calc(298 * var(--u)); width: calc(594 * var(--u)) }
-	:is(.below, .inside) .live { top: calc(62.5 * var(--u)) }
-	:is(.below, .inside) .logo { top: calc(62 * var(--u)) }
+	/* 12: 8's switch, in the card with the same margin at both sides. */
+	.inside .box { top: calc(223 * var(--u)); height: calc(406 * var(--u)); --d: #3391e0; --r: #ee4a45; --soft: rgb(255 255 255 / .5) }
+	body:is([data-tone="light"], [data-tone="now"]) .inside .box { --d: #00558c; --r: #bb1a20; --soft: rgb(40 50 70 / .42) }
+	.inside .tabs { left: calc(46 * var(--u)); top: calc(122 * var(--u)); width: calc(594 * var(--u)) }
+	.inside .bar { top: calc(290 * var(--u)) }
+	.inside :is(.live, .logo) { color: var(--soft) }
+	.inside .live { top: calc(56 * var(--u)) }
+	.inside .logo { top: calc(52 * var(--u)) }
+	body[data-tone="now"] :is(.inside, .plain) .majority { color: #10131a }
+	body[data-tone="now"] :is(.inside, .plain) .line { background: #10131a }
+
+	/* 13: three flat buttons and white type, like Sonos's on the Lock Screen. */
+	.plain .box { top: calc(229 * var(--u)); height: calc(394 * var(--u)) }
+	.plain .tabs { left: calc(38 * var(--u)); top: calc(112 * var(--u)); width: calc(610 * var(--u)); gap: calc(12 * var(--u)) }
+	.plain button { border-radius: calc(38 * var(--u)); background: color-mix(in srgb, var(--fill) 55%, transparent) }
+	.plain .pick { width: calc((100% - 24 * var(--u)) / 3); background: var(--fill); transform: translateX(calc(var(--at) * (100% + 12 * var(--u)))) }
+	.plain .bar { top: calc(277 * var(--u)) }
+	.plain .count:is(.dem, .rep) { color: var(--ink) }
+	.plain .party:is(.dem, .rep), .plain .majority { color: var(--quiet) }
+	.plain .live { top: calc(56 * var(--u)) }
+	.plain .logo { top: calc(52 * var(--u)) }
+	.below .live { top: calc(62.5 * var(--u)) }
+	.below .logo { top: calc(62 * var(--u)) }
 
 	/* 10: 371 by 160 points on a Lock Screen, 14 of margin; 2 units a point. */
 	.activity .box { left: calc(69 * var(--u)); top: calc(266 * var(--u)); width: calc(742 * var(--u)); height: calc(320 * var(--u)) }
