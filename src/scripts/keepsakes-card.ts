@@ -33,23 +33,24 @@ const EASING = "cubic-bezier(0.16, 1, 0.3, 1)";
 // A press that travels further than this is a swipe.
 const TAP_PX = 6;
 
-// 72% of a square tile across, or less if that makes it too tall. In the middle
-// of the tile, or as much higher as it takes to clear the button under it, from
-// 80% down. With Customize above, midway between the two.
+// 72% of a square tile across, or less if that makes it too tall. Just above the
+// middle of the tile, midway between Customize and the button from 80% down, or
+// as much higher as it takes to clear that one.
 const STYLE = `
 	.carousel:not(.drag) ${CARD} { cursor: zoom-in }
 	.fades { transition: opacity ${CLOSE_DURATION}ms ease }
 	.card-open .fades { opacity: 0; pointer-events: none; transition-duration: 320ms }
 	.card-view { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; cursor: zoom-out; outline: none }
-	.card-view div { --width: min(72vw, 56vh * var(--ratio)); position: relative; top: min(0px, 24vh - var(--width) / var(--ratio) / 2); width: var(--width); aspect-ratio: var(--ratio) }
+	.card-view div { --width: min(72vw, 56vh * var(--ratio)); position: relative; top: min(-1.1vh, 24vh - var(--width) / var(--ratio) / 2); width: var(--width); aspect-ratio: var(--ratio) }
 	.card-view button { position: absolute; margin: 0; padding: 0; border: 0; color: #000; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
 	.card-view button::after { content: ""; position: absolute; inset: -5px }
 	.card-view button:focus-visible { outline: 2px solid #000; outline-offset: 3px }
-	.card-view.customizes div { --width: min(72vw, 50vh * var(--ratio)); top: -1.1vh }
+	.card-view.customizes div { --width: min(72vw, 50vh * var(--ratio)) }
 	/* Both like the mock's own Customize button, at the size it has in the tile (.915). */
 	.card-view .back, .card-view .customize { border: .0915rem solid rgba(70, 35, 40, .36); border-radius: 9rem; background: #fcd7d7; height: 3.294rem }
-	.card-view .back:active, .card-view .customize:active { filter: brightness(.96) }
-	.card-view .back { left: 3.125rem; top: 9.97vh; width: 3.294rem }
+	.card-view .customize:active { filter: brightness(.96) }
+	.card-view .back { left: 3.125rem; top: 9.97vh; width: 3.294rem; background: none }
+	.card-view .back:active { background: rgb(70 35 40 / .08) }
 	.card-view .back::after { inset: -8px; border-radius: 50% }
 	.card-view .back svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 4.6; stroke-linecap: round; stroke-linejoin: round }
 	.card-view .customize { left: calc(50% - 6.13rem); top: 9vh; width: 12.26rem; display: flex; align-items: center; justify-content: center; gap: .732rem; font: 600 1.256rem Geist, system-ui, sans-serif }
