@@ -21,6 +21,7 @@
 // column the moment any ratio changed.
 import "../styles/lab-light.css";
 import labTiles from "../config/lab-tiles.json";
+import CookingIcon from "./CookingIcon.astro";
 import ElectionVersions from "./ElectionVersions.astro";
 
 // `fit` and `bg` are for the one case where a tile deliberately isn't its
@@ -39,7 +40,8 @@ import ElectionVersions from "./ElectionVersions.astro";
 // `embed`: a small page of its own (public/keepsakes) shown live in the tile
 // instead of a picture. It's for using, not enlarging, so it isn't a button.
 // `variant`: "close" for the one that only shows the screen (keepsakes-zoom.ts).
-// `widget`: like an embed, but one of our own components ("election-tools").
+// `widget`: like an embed, but one of our own components ("election-tools",
+// "cooking-icon").
 // `stack`: tiles sharing a name sit one above the other in a single column of
 // the row, at the first one's place.
 type LabTile = {
@@ -102,6 +104,14 @@ const tileStyle = (tile: LabTile) => {
 						<div class="lab-tile lab-tile-media squircle" style={style}>
 							<iframe class="lab-tile-media-el" src={tile.embed} title={tile.title} loading="lazy" data-lab-embed data-variant={tile.variant} />
 							<div class="lab-tile-cover" />
+						</div>
+					);
+				}
+
+				if (tile.widget === "cooking-icon") {
+					return (
+						<div class="lab-tile lab-tile-media squircle" style={style} role="group" aria-label={tile.title}>
+							<CookingIcon />
 						</div>
 					);
 				}
