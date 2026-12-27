@@ -318,7 +318,7 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 	.glass .card { background: none }
 
 	.glass .tabs {
-		padding: 0;
+		padding: calc(6 * var(--u));
 		border: 0;
 		border-radius: calc(38 * var(--u));
 		/* Its flat tint is the pill's outer shadow, trimmed to this shape. */
@@ -329,14 +329,14 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 	   not a second layer on top. Its two ends move at their own pace, so it
 	   stretches on the way and settles back. */
 	.glass .pill {
-		--slot: calc(100% / 3);
-		/* The track's full height, so there's no tint around it either. */
-		inset-block: 0;
-		left: calc(var(--at) * var(--slot));
-		right: calc((2 - var(--at)) * var(--slot));
+		/* Inside the track with a margin all round, like a switch. */
+		--slot: calc((100% - 12 * var(--u)) / 3);
+		inset-block: calc(6 * var(--u));
+		left: calc(6 * var(--u) + var(--at) * var(--slot));
+		right: calc(6 * var(--u) + (2 - var(--at)) * var(--slot));
 		width: auto;
 		transform: none;
-		border-radius: calc(38 * var(--u));
+		border-radius: calc(32 * var(--u));
 		background: none;
 		box-shadow:
 			0 0 0 calc(600 * var(--u)) rgb(40 50 70 / 0.13),
@@ -355,7 +355,7 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 
 	.glass button { color: rgb(25 30 40 / 0.72) }
 	.glass button[aria-selected="true"] { color: #0b0d12 }
-	.glass button:focus-visible { outline-offset: calc(-3 * var(--u)); border-radius: calc(38 * var(--u)) }
+	.glass button:focus-visible { outline-offset: calc(-3 * var(--u)); border-radius: calc(32 * var(--u)) }
 
 	.glass .live { color: #c8000a }
 	.glass .dem { color: #00558c }
