@@ -122,7 +122,7 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 		};
 		const glass = scene && glassSwitch({
 			list, tabs, tile: tools, scene, host: tools.querySelector<HTMLElement>(".card")!,
-			inset: 6, outset: 0,
+			inset: 6, outset: 0, rest: true, pull: [120, 110],
 			first: tabs.findIndex((tab) => tab.ariaSelected === "true"), pick,
 		});
 		const go = glass ? glass.go : pick;
@@ -323,9 +323,14 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 		pointer-events: none;
 	}
 
-	.glass .card { background: none }
+	/* The slab's own shape. */
+	.glass .card { top: calc(223 * var(--u)); height: calc(406 * var(--u)); background: none }
+	.glass .live { top: calc(56 * var(--u)) }
+	.glass .logo { top: calc(52 * var(--u)) }
+	.glass .bar { top: calc(290 * var(--u)) }
 
 	.glass .tabs {
+		top: calc(122 * var(--u));
 		padding: calc(6 * var(--u));
 		border: 0;
 		border-radius: calc(38 * var(--u));
@@ -336,10 +341,9 @@ const looks = CHAMBERS.map(({ total, majority, dem, rep }) => ({
 		cursor: pointer;
 	}
 
-	/* A clear opening in the tint: the card's own glass, with the card's rim,
-	   not a second layer on top. Its two ends move at their own pace, so it
-	   stretches on the way and settles back. That's without the lens
-	   (glass-switch.ts), which takes over the rim while it's up. */
+	/* A clear opening in the tint: the card's own glass, not a second layer on
+	   top. Its edges are drawn by glass-switch.ts; this rim is for without. Its two ends move at their own pace, so it
+	   stretches on the way and settles back. That's without it too. */
 	.glass .pill {
 		/* Inside the track with a margin all round, like a switch. */
 		--slot: calc((100% - 12 * var(--u)) / 3);

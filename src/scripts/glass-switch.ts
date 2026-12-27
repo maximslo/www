@@ -4,7 +4,8 @@
  * under it. Tap an option, or drag the lens.
  *
  * A page can't bend what's live on it (Safari), so the lens is a small canvas
- * over the switch, drawing its own copy of the picture and the words.
+ * over the switch, drawing its own copy of the picture and the words. With
+ * `rest` the selection is glass when it's lying still too, just not lifted.
  *
  * All lengths are in the tile's units, 880 across. The styles get `--at` (where
  * the selection is, in options) and `--lift` (0 flat, 1 glass) on the list.
@@ -22,12 +23,18 @@ type Options = {
 	inset: number;
 	outset: number;
 	first: number;
+	/** Glass even at rest. */
+	rest?: boolean;
+	/** How far its edges reach for the colours they bend, sideways and up. */
+	pull?: [number, number];
 	/** An option was chosen. */
 	pick: (index: number) => void;
 };
 
 // Room round the track for the lens's overhang and its shadow.
 const ROOM = 40;
+// And round that, for the colours the edges reach.
+const REACH = 90;
 // How much the lens outgrows the track, and the option.
 const TALLER = 16;
 const WIDER = 26;
@@ -35,7 +42,8 @@ const WIDER = 26;
 const VERTEX = "#version 300 es\nvoid main() { gl_Position = vec4(vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.), 0., 1.); }";
 const FRAGMENT = `#version 300 es
 precision highp float;
-uniform sampler2D under; uniform vec4 lens; uniform vec2 size; uniform float scale, lift, alpha;
+const float REACH = ${REACH}.;
+uniform sampler2D under, words; uniform vec4 lens; uniform vec2 size, pull; uniform float scale, lift, alpha;
 out vec4 result;
 // How far outside the capsule p is (negative: inside), and which way is out.
 vec3 edge(vec2 p) {
@@ -48,10 +56,22 @@ vec3 bent(vec2 p) {
 	vec3 e = edge(p);
 	float t = clamp(-e.x / (lens.w * .62), 0., 1.), bend = 1. - sqrt(1. - (1. - t) * (1. - t) + 1e-6);
 	vec2 from = lens.xy + (p - lens.xy) / mix(1., 1.1, lift);
-	// Far less up and down, so the words never reach the long edges.
-	vec2 push = e.yz * vec2(58., 20.) * bend * lift;
+	vec2 far = e.yz * pull * bend;
+	// The words far less, least of all up and down, so they never reach the
+	// long edges, nor any edge at rest.
+	vec2 near = e.yz * vec2(mix(24., 58., lift), 20.) * min(lens.w / 46., 1.) * bend;
 	vec3 c;
-	for (int i = 0; i < 3; i++) c[i] = texture(under, (from - push * (.84 + .16 * float(i))) / size)[i];
+	for (int i = 0; i < 3; i++) {
+		float split = .84 + .16 * float(i);
+		c[i] = texture(under, (from - far * split + REACH) / (size + 2. * REACH))[i];
+	}
+	// Richer where it bends, as the card's edges are.
+	c = clamp(mix(vec3(dot(c, vec3(.33))), c, 1. + .7 * bend), 0., 1.);
+	for (int i = 0; i < 3; i++) {
+		float split = .84 + .16 * float(i);
+		vec4 word = texture(words, (from - near * split) / size);
+		c[i] = c[i] * (1. - word.a) + word[i];
+	}
 	return c;
 }
 void main() {
@@ -64,17 +84,20 @@ void main() {
 	if (inside > 0.) {
 		float s = .25 / scale;
 		c = (bent(p + vec2(s, 2. * s) * .5) + bent(p + vec2(-2. * s, s) * .5) + bent(p + vec2(2. * s, -s) * .5) + bent(p + vec2(-s, -2. * s) * .5)) / 4.;
-		// Lit from the top left, and through to the bottom right.
-		float lit = dot(e.yz, vec2(-.45, -.89));
-		float rim = exp(-pow((-d - 1.5) / 1.1, 2.)) * (.3 + .6 * pow(abs(lit), 1.5));
-		float glow = exp(min(d, 0.) / 7.) * (.06 + .26 * lit * lit);
-		c = mix(c, vec3(1.), clamp(rim + glow + .05, 0., 1.) * lift);
+		// Lit from the top left, and through to the bottom right. No line all
+		// round: it's the light that shows the edge, and where there's none
+		// it's a touch darker.
+		float lit = dot(e.yz, vec2(-.6, -.8)), side = abs(lit);
+		float rim = exp(-pow((-d - 1.2) / 1.1, 2.)) * (.2 + .65 * pow(side, 3.));
+		float glow = exp(min(d, 0.) / 6.) * (lit > 0. ? .42 : .26) * side * side;
+		c *= 1. - .05 * exp(min(d, 0.) / 5.) * (1. - side);
+		c = mix(c, vec3(1.), clamp(rim + glow + .05 * lift, 0., 1.));
 	}
 	float a = inside + (1. - inside) * shade;
 	result = vec4(c * inside + vec3(.06, .08, .14) * shade * (1. - inside), a) * alpha;
 }`;
 
-export function glassSwitch({ list, tabs, tile, scene, host, inset, outset, first, pick }: Options) {
+export function glassSwitch({ list, tabs, tile, scene, host, inset, outset, first, rest = false, pull = [58, 20], pick }: Options) {
 	const still = window.matchMedia("(prefers-reduced-motion: reduce)");
 	const canvas = document.createElement("canvas");
 	canvas.setAttribute("aria-hidden", "true");
@@ -84,7 +107,7 @@ export function glassSwitch({ list, tabs, tile, scene, host, inset, outset, firs
 	let gl: WebGL2RenderingContext | null = null;
 	let uniforms: Record<string, WebGLUniformLocation | null> = {};
 	const picture = document.createElement("canvas");
-	let selected = first;
+	let selected = first, behind = "";
 	list.style.setProperty("--at", String(first));
 	list.style.setProperty("--lift", "0");
 
@@ -105,14 +128,27 @@ export function glassSwitch({ list, tabs, tile, scene, host, inset, outset, firs
 			return;
 		}
 		gl.useProgram(program);
-		uniforms = Object.fromEntries(["lens", "size", "scale", "lift", "alpha"].map((name) => [name, gl!.getUniformLocation(program, name)]));
-		gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-		for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
+		uniforms = Object.fromEntries(["under", "words", "lens", "size", "pull", "scale", "lift", "alpha"].map((name) => [name, gl!.getUniformLocation(program, name)]));
+		gl.uniform2f(uniforms.pull, ...pull);
+		gl.uniform1i(uniforms.under, 0);
+		gl.uniform1i(uniforms.words, 1);
+		gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+		for (const slot of [gl.TEXTURE0, gl.TEXTURE1]) {
+			gl.activeTexture(slot);
+			gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+			for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
+		}
+		behind = "";
 	};
 	// The browser may take the drawing away; without it the switch stays flat.
-	canvas.addEventListener("webglcontextlost", () => {
+	canvas.addEventListener("webglcontextlost", (event) => {
+		event.preventDefault();
 		gl = null;
 		land();
+	});
+	canvas.addEventListener("webglcontextrestored", () => {
+		start();
+		if (!moving) land();
 	});
 
 	/* Where everything is, and a copy of it for the lens to bend. */
@@ -138,15 +174,25 @@ export function glassSwitch({ list, tabs, tile, scene, host, inset, outset, firs
 		const sharp = Math.min(devicePixelRatio, 3);
 		canvas.width = Math.round(wide * unit * sharp);
 		canvas.height = Math.round(tall * unit * sharp);
-		// The lens enlarges it, so there's some to spare.
-		const more = sharp * 1.5;
-		picture.width = Math.round(wide * unit * more);
-		picture.height = Math.round(tall * unit * more);
 		const pen = picture.getContext("2d")!;
-		pen.setTransform(more, 0, 0, more, -left * more, -top * more);
-		const [w, h] = scene instanceof HTMLImageElement ? [scene.naturalWidth, scene.naturalHeight] : [scene.width, scene.height];
-		const cover = Math.max(frame.width / w, frame.height / h);
-		pen.drawImage(scene, frame.left + (frame.width - w * cover) / 2, frame.top + (frame.height - h * cover) / 2, w * cover, h * cover);
+		const area = (room: number, fine: number) => {
+			picture.width = Math.round((wide + 2 * room) * unit * fine);
+			picture.height = Math.round((tall + 2 * room) * unit * fine);
+			pen.setTransform(fine, 0, 0, fine, (room * unit - left) * fine, (room * unit - top) * fine);
+		};
+		// A picture doesn't change, so it's only copied again at another size.
+		const size = `${canvas.width} ${canvas.height}`;
+		if (behind !== size || scene instanceof HTMLCanvasElement) {
+			behind = size;
+			area(REACH, sharp);
+			const [w, h] = scene instanceof HTMLImageElement ? [scene.naturalWidth, scene.naturalHeight] : [scene.width, scene.height];
+			const cover = Math.max(frame.width / w, frame.height / h);
+			pen.drawImage(scene, frame.left + (frame.width - w * cover) / 2, frame.top + (frame.height - h * cover) / 2, w * cover, h * cover);
+			gl.activeTexture(gl.TEXTURE0);
+			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+		}
+		// The lens enlarges the words, so there's some to spare.
+		area(0, sharp * 1.5);
 		for (const tab of tabs) {
 			const style = getComputedStyle(tab), words = tab.textContent!.trim();
 			const range = document.createRange();
@@ -159,6 +205,7 @@ export function glassSwitch({ list, tabs, tile, scene, host, inset, outset, firs
 			const space = parseFloat(style.letterSpacing) || 0;
 			[...words].forEach((letter, i) => pen.fillText(letter, box.left + pen.measureText(words.slice(0, i + 1)).width - pen.measureText(letter).width + i * space, base));
 		}
+		gl.activeTexture(gl.TEXTURE1);
 		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
 		gl.viewport(0, 0, canvas.width, canvas.height);
 		gl.uniform2f(uniforms.size, wide, tall);
@@ -179,16 +226,21 @@ export function glassSwitch({ list, tabs, tile, scene, host, inset, outset, firs
 		moving = 0;
 		held = false;
 		up.x = up.speed = up.to = at.speed = 0;
-		canvas.style.visibility = "hidden";
-		list.style.setProperty("--lift", "0");
 		list.style.setProperty("--at", String(selected));
+		const glass = rest && copy();
+		if (glass) {
+			at.x = at.to = middle(selected);
+			paint();
+		}
+		canvas.style.visibility = glass ? "visible" : "hidden";
+		if (!glass) list.style.setProperty("--lift", "0");
 		// Settle there before the styles' own transitions come back.
 		void list.offsetWidth;
 		delete list.dataset.lifted;
 	};
 	const paint = () => {
 		if (!gl) return;
-		const lift = Math.max(up.x, 0), shown = Math.min(lift / 0.3, 1);
+		const lift = Math.max(up.x, 0), shown = rest ? 1 : Math.min(lift / 0.3, 1);
 		// Speed draws it out, and thinner, like a drop.
 		const drawn = Math.min(Math.abs(at.speed) / 90, 26) * Math.min(lift, 1);
 		const flat = height - 2 * inset;
@@ -288,13 +340,21 @@ export function glassSwitch({ list, tabs, tile, scene, host, inset, outset, firs
 		setTimeout(async () => {
 			if (scene instanceof HTMLImageElement) await scene.decode().catch(() => {});
 			start();
-			if (!moving && copy()) {
+			if (rest && !moving) land();
+			else if (!moving && copy()) {
 				at.x = middle(selected);
 				gl!.uniform1f(uniforms.alpha, 0);
 				gl!.drawArrays(gl!.TRIANGLES, 0, 3);
 			}
 		}, 300);
 	}, { rootMargin: "200px" }).observe(list);
+
+	// Lying still it's drawn once, so again when what it copied has changed.
+	if (rest) {
+		const again = () => gl && !moving && land();
+		new ResizeObserver(again).observe(list);
+		document.fonts.addEventListener("loadingdone", again);
+	}
 
 	return { go };
 }
