@@ -3,8 +3,7 @@
  * the tile, edge to edge, from just above "Keepsakes" to just under "You
  * Went!". A click on "You Went!" or the chat button on it zooms out to the
  * whole phone on its table; the same again, or a click on the table, or Esc,
- * and it's back. `closeOnly` is just the first, with a smaller
- * carousel and everything else a bit bigger.
+ * and it's back. `closeOnly` is just the first, with everything a bit bigger.
  *
  * It's one layout for both, the close one, and the phone is scaled down from
  * there: everything the mock has is sized in rem, and changing that would lay
@@ -13,10 +12,10 @@
 
 // The mock's rem zoomed out, 1.42% of the tile, against 100% / 39 close up.
 const SCALE = 0.5538;
-// `closeOnly`: the carousel's size, so the small items at both ends show whole
-// whichever's in the middle, with a bit less between them (the mock's 2.3rem).
-// And how much bigger everything else is.
-const ITEMS = 0.84;
+// `closeOnly`: how much bigger the carousel is, with a bit less between the
+// items (the mock's 2.3rem) so the small ones at both ends still peek in. And
+// how much bigger everything else is.
+const ITEMS = 1.05;
 const GAP = 1.8;
 const REST = 1.13;
 const DURATION = 850;
